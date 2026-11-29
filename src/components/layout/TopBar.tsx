@@ -21,47 +21,47 @@ export function TopBar() {
   }
 
   return (
-    <header className="cinema-topbar sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-white/10 bg-[#070909]/90 px-3 backdrop-blur-2xl sm:gap-4 sm:px-6 lg:px-10">
-      <a href="/" className="flex h-11 w-[116px] shrink-0 items-center lg:hidden" aria-label="Cinema home">
+    <header className="cinema-topbar sticky top-0 z-20 flex h-[4.25rem] items-center gap-2 border-b border-white/[.08] bg-[#080e17]/95 px-3 backdrop-blur-2xl sm:gap-4 sm:px-6 lg:px-10">
+      <a href="/" className="flex h-11 w-[108px] shrink-0 items-center lg:hidden" aria-label="Cinema home">
         <img src="/cinema-wordmark.png" alt="Cinema" className="h-8 w-auto max-w-full object-contain object-left" />
       </a>
-      <form role="search" onSubmit={handleSearch} className="min-w-0 w-full max-w-xl">
+      <form role="search" onSubmit={handleSearch} className="min-w-0 w-full max-w-2xl">
         <label htmlFor="global-cinema-search" className="sr-only">Search Cinema</label>
-        <div className="cinema-global-search group flex min-w-0 items-center rounded-2xl border border-white/10 bg-white/[.035] p-1.5 transition focus-within:border-white/25 focus-within:bg-white/[.05] focus-within:ring-2 focus-within:ring-white/[.04]">
-          <Search aria-hidden="true" className="ml-3 h-4 w-4 shrink-0 text-slate-400" />
+        <div className="cinema-global-search group flex min-w-0 items-center rounded-2xl border border-[#8ebce9]/20 bg-[#111c2a]/80 p-1.5 shadow-[0_5px_22px_rgba(0,0,0,.16)] transition duration-200 focus-within:border-[#8ebce9]/55 focus-within:bg-[#142235] focus-within:shadow-[0_0_0_3px_rgba(142,188,233,.10)]">
+          <Search aria-hidden="true" className="ml-3 h-[1.1rem] w-[1.1rem] shrink-0 text-[#a9c8ec]" />
           <input
             id="global-cinema-search"
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => { if (event.key === 'Escape') setQuery(''); }}
-            placeholder="Search Movies, Series, Sports..."
+            placeholder="Search stories, movies, series, news..."
             aria-label="Search Cinema"
             autoComplete="off"
             enterKeyHint="search"
-            className="min-w-0 flex-1 border-0 bg-transparent px-3 py-2 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:outline-none focus:ring-0"
+            className="min-h-10 min-w-0 flex-1 border-0 bg-transparent px-3 py-2 text-[13px] font-medium tracking-[.01em] text-[#f2f6fb] outline-none placeholder:text-[#a6b5c7] focus:outline-none focus:ring-0 sm:text-sm"
           />
           <button
             type="submit"
             aria-label="Search"
             title="Search"
-            className="cinema-search-submit inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/[.07] text-slate-200 transition hover:border-white/20 hover:bg-white/[.13] hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
+            className="cinema-search-submit inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#a9c8ec]/25 bg-[#203954] text-[#f4f8ff] transition hover:border-[#a9c8ec]/50 hover:bg-[#2c4a6e] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a9c8ec]/60"
           >
             <Search aria-hidden="true" className="h-4 w-4" />
           </button>
         </div>
       </form>
-      <div className="ml-auto flex shrink-0 items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
         {user && (
           <button type="button" aria-label="Privacy choices" title="Privacy choices"
             onClick={() => window.dispatchEvent(new Event("cinema:open-privacy-choices"))}
-            className="grid h-9 w-9 place-items-center rounded-full text-slate-400 transition hover:bg-white/10 hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-200/40">
+            className="grid h-9 w-9 place-items-center rounded-full text-[#b4c3d4] transition hover:bg-white/10 hover:text-[#c9def6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a9c8ec]/50">
             <ShieldCheck className="h-4 w-4" />
           </button>
         )}
         {user && <NotificationBell userId={user.id} />}
         {user ? (
-          <a href="/profile" aria-label="Your profile" title={profile?.display_name || user.email || 'Your profile'} className="rounded-full ring-2 ring-cinema-400/30 transition hover:ring-cinema-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cinema-200">
+          <a href="/profile" aria-label="Your profile" title={profile?.display_name || user.email || 'Your profile'} className="rounded-full ring-2 ring-[#83addb]/35 transition hover:ring-[#a9c8ec] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9def6]">
             <ProfileAvatar name={profile?.display_name || profile?.username || user.email || 'Cinema'} imageUrl={profile?.avatar_url} size="sm" previewable={false} />
           </a>
         ) : (
