@@ -271,7 +271,7 @@ export function VideoPlayer({
       <div aria-busy={status === "loading"} className={`cinema-video-stage relative mx-auto overflow-hidden bg-black ${layout === 'portrait' ? 'h-full min-h-0 w-full max-w-full' : 'aspect-video w-full'}`}>
         <video
           ref={videoRef}
-          className="h-full w-full bg-black object-cover"
+          className="h-full w-full bg-black object-contain"
           controls={false}
           playsInline
           autoPlay={autoPlay}
@@ -321,11 +321,11 @@ export function VideoPlayer({
         </video>
 
         {showControls && status !== 'error' && status !== 'loading' && (
-          <div className="pointer-events-none absolute inset-0 flex items-end justify-between p-3 opacity-100 transition-opacity duration-200 sm:p-4 sm:opacity-0 sm:group-hover/cinema-player:opacity-100 sm:group-focus-within/cinema-player:opacity-100">
-            <button type="button" onClick={togglePlayback} aria-label={isPlaying ? 'Pause video' : 'Play video'} className="pointer-events-auto grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-black/65 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-black/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80">
-              {isPlaying ? <Pause className="h-5 w-5 fill-current" /> : <Play className="ml-0.5 h-5 w-5 fill-current" />}
+          <div className="pointer-events-none absolute inset-0 flex items-end justify-between bg-gradient-to-t from-black/45 via-transparent to-transparent p-4 opacity-100 transition-opacity duration-200 sm:p-6 sm:opacity-0 sm:group-hover/cinema-player:opacity-100 sm:group-focus-within/cinema-player:opacity-100">
+            <button type="button" onClick={togglePlayback} aria-label={isPlaying ? 'Pause video' : 'Play video'} className="pointer-events-auto grid h-12 w-12 place-items-center rounded-full border border-white/25 bg-black/55 text-white shadow-[0_8px_32px_rgba(0,0,0,.45)] backdrop-blur-xl transition duration-200 hover:scale-105 hover:border-white/50 hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 sm:h-14 sm:w-14">
+              {isPlaying ? <Pause className="h-5 w-5 fill-current sm:h-6 sm:w-6" /> : <Play className="ml-0.5 h-5 w-5 fill-current sm:h-6 sm:w-6" />}
             </button>
-            <button type="button" onClick={toggleMute} aria-label={isMuted ? 'Unmute video' : 'Mute video'} aria-pressed={!isMuted} className="pointer-events-auto grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-black/65 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-black/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80">
+            <button type="button" onClick={toggleMute} aria-label={isMuted ? 'Unmute video' : 'Mute video'} aria-pressed={!isMuted} className="pointer-events-auto grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-black/55 text-white shadow-lg backdrop-blur-xl transition duration-200 hover:scale-105 hover:border-white/50 hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 sm:h-12 sm:w-12">
               {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
             </button>
           </div>
