@@ -26,7 +26,7 @@ export function VideoDialog({ url, label, heading, onClose, contentKey, imageUrl
             <p className="text-[10px] font-bold uppercase tracking-[.18em] text-emerald-200/75">{direct ? 'Cinema Player' : youtube ? 'Official source · YouTube' : 'Official external source'}</p>
             <h2 className="mt-1 text-lg font-semibold leading-snug text-white sm:text-xl">{heading || label}</h2>
           </div>
-          <span className="shrink-0 rounded-full border border-white/10 bg-white/[.04] px-3 py-1.5 text-[10px] font-semibold text-slate-400">{direct ? 'Cinema playback' : 'Embedded playback'}</span>
+          <span className="shrink-0 rounded-full border border-white/10 bg-white/[.04] px-3 py-1.5 text-[10px] font-semibold text-slate-400">{direct ? 'Direct file' : 'Embedded playback'}</span>
         </div>
         {direct && <VideoPlayer src={url} title={label} />}
         {embedUrl && (
