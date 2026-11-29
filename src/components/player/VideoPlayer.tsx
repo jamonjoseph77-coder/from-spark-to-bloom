@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent, type SyntheticEvent } from 'react';
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import type Hls from 'hls.js';
 import { AlertTriangle, Loader2, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { isHlsUrl } from '@/lib/media';
@@ -30,11 +30,6 @@ interface VideoPlayerProps {
   analyticsTitleId?: string;
 }
 
-interface QualityLevel {
-  index: number;
-  label: string;
-}
-
 type PlayerStatus = 'loading' | 'ready' | 'error';
 
 const SAVE_INTERVAL_SECONDS = 10;
@@ -57,8 +52,6 @@ export function VideoPlayer({
   const analyticsCompletedRef = useRef(false);
   const [status, setStatus] = useState<PlayerStatus>('loading');
   const [errorText, setErrorText] = useState(PLAYBACK_ERROR);
-  const [levels, setLevels] = useState<QualityLevel[]>([]);
-  const [quality, setQuality] = useState(-1);
   const [volume, setVolume] = useState(0.85);
   const lastAudibleVolumeRef = useRef(0.85);
   const [isMuted, setIsMuted] = useState(muted);
@@ -117,8 +110,6 @@ export function VideoPlayer({
 
     setStatus('loading');
     setErrorText(PLAYBACK_ERROR);
-    setLevels([]);
-    setQuality(-1);
     lastSavedRef.current = 0;
     playRequestedRef.current = false;
     analyticsStartedRef.current = false;
@@ -165,12 +156,8 @@ export function VideoPlayer({
           startLevel: -1,
         });
         hlsRef.current = hls;
-        hls.on(HlsLib.Events.MANIFEST_PARSED, (_event, data) => {
+        hls.on(HlsLib.Events.MANIFEST_PARSED, () => {
           if (cancelled) return;
-          setLevels(data.levels.map((level, index) => ({
-            index,
-            label: level.height ? `${level.height}p` : `${Math.round(level.bitrate / 1000)} kbps`,
-          })));
           if (autoPlay || playRequestedRef.current) hls?.startLoad();
           setStatus('ready');
         });
@@ -278,28 +265,6 @@ export function VideoPlayer({
     lastSavedRef.current = video.currentTime;
     reportProgress(video, false);
   }
-
-  function handleQualityChange(event: ChangeEvent<HTMLSelectElement>) {
-    const next = Number(event.target.value);
-    setQuality(next);
-    if (hlsRef.current) hlsRef.current.currentLevel = next;
-  }
-
-  function handleVolumeChange(event: ChangeEvent<HTMLInputElement>) {
-    const next = Math.min(1, Math.max(0, Number(event.target.value)));
-    setVolume(next);
-    if (next > 0) lastAudibleVolumeRef.current = next;
-    const video = videoRef.current;
-    if (video) {
-      video.volume = next;
-      if (next > 0 && video.muted) video.muted = false;
-      const nextMuted = video.muted || next === 0;
-      setIsMuted(nextMuted);
-      if (isMuted !== nextMuted) onMutedChange?.(nextMuted);
-    }
-  }
-
-  const hasQualityMenu = levels.length > 1;
 
   return (
     <div className={`cinema-video-player group/cinema-player mx-auto w-full overflow-hidden bg-black ${layout === 'portrait' ? 'h-full rounded-none' : 'rounded-2xl'}`}>
