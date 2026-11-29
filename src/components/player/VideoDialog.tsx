@@ -27,9 +27,9 @@ export function VideoDialog({ url, label, heading, onClose, contentKey, imageUrl
 
   return (
     <Modal label={label} onClose={onClose} wide immersive contained>
-      <div className="relative flex h-full w-full flex-col items-center justify-center overflow-y-auto overscroll-contain bg-[radial-gradient(ellipse_at_50%_25%,#172638_0%,#080e17_44%,#020408_100%)] px-0 pb-[max(18px,env(safe-area-inset-bottom))] pt-[max(62px,env(safe-area-inset-top))]">
-        <div className="flex w-full flex-col items-center">
-          <div className="group/theatre relative mx-auto aspect-video w-full max-w-[1600px] overflow-hidden bg-black shadow-[0_35px_110px_rgba(0,0,0,.75)] ring-1 ring-white/[.12] sm:w-[min(96vw,177.78dvh)] sm:rounded-2xl">
+      <div className="relative flex h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_50%_35%,#172638_0%,#080e17_48%,#020408_100%)] px-0 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">
+        <div className="flex h-full w-full min-h-0 flex-col items-center justify-center">
+          <div className="group/theatre relative mx-auto aspect-video w-[min(100vw,calc((100dvh-76px)*1.77778))] max-w-[1600px] shrink-0 overflow-hidden bg-black shadow-[0_28px_90px_rgba(0,0,0,.72)] ring-1 ring-white/[.14] sm:w-[min(96vw,177.78dvh)] sm:rounded-2xl">
             {direct && <VideoPlayer src={url} title={label} autoPlay layout="landscape" />}
             {youtube && !youtubeStarted && youtubeThumbnail && (
               <button
@@ -86,7 +86,7 @@ export function VideoDialog({ url, label, heading, onClose, contentKey, imageUrl
             )}
           </div>
 
-          <div className="flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 pb-3 pt-5 sm:px-7 sm:pt-6">
+          <div className="mt-3 hidden w-full max-w-6xl shrink-0 flex-wrap items-center justify-between gap-3 overflow-hidden px-4 pb-2 pt-1 sm:mt-4 sm:flex sm:px-7">
             <div className="min-w-0">
               <p className="mb-1 text-[9px] font-bold uppercase tracking-[.24em] text-emerald-200/75">Now showing on Cinema</p>
               <h2 className="truncate text-lg font-semibold tracking-tight text-white sm:text-2xl">{heading || label}</h2>
@@ -96,7 +96,7 @@ export function VideoDialog({ url, label, heading, onClose, contentKey, imageUrl
           </div>
 
           {contentKey && (
-            <div className="w-full max-w-6xl border-t border-white/10 px-4 pt-4 sm:px-7">
+            <div className="hidden w-full max-w-6xl border-t border-white/10 px-4 pt-4 sm:block sm:px-7">
               <ContentEngagement contentKey={contentKey} title={heading || label} href={window.location.href} imageUrl={imageUrl} />
             </div>
           )}
