@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type SyntheticEvent } from 'react';
 import type Hls from 'hls.js';
-import { AlertTriangle, Loader2, Pause, Play, Radio, Volume2, VolumeX } from 'lucide-react';
+import { AlertTriangle, Loader2, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { isHlsUrl } from '@/lib/media';
 import { CinemaPresence } from '@/components/title/CinemaPresence';
 
@@ -374,18 +374,6 @@ export function VideoPlayer({
           </div>
         )}
 
-        {false && showMuteToggle && status !== 'error' && (
-          <button
-            type="button"
-            onClick={toggleMute}
-            aria-label={isMuted ? 'Turn Sound On' : 'Mute Video'}
-            aria-pressed={!isMuted}
-            className="absolute right-4 top-20 z-40 grid h-12 w-12 touch-manipulation place-items-center rounded-full border border-white/30 bg-black/80 text-white shadow-[0_8px_28px_rgba(0,0,0,.65)] backdrop-blur-xl transition hover:border-white/55 hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 active:scale-95"
-          >
-            {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5 text-slate-200" />}
-            <span className="sr-only">{isMuted ? 'Sound Off' : 'Sound On'}</span>
-          </button>
-        )}
         {status === 'loading' && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35">
             <Loader2 className="h-10 w-10 animate-spin text-cinema-300" aria-label="Loading video" />
@@ -403,28 +391,7 @@ export function VideoPlayer({
         )}
       </div>
 
-      {false && (layout !== 'portrait' && (hasQualityMenu || isLive || status === 'ready')) && (
-        <div className="flex flex-wrap items-center gap-3">
-          {isLive && <span className="inline-flex items-center gap-2 rounded-full bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-300"><Radio className="h-3.5 w-3.5" /> Live</span>}
-          {status === 'ready' && (
-            <label className="flex min-w-0 items-center gap-2 text-sm text-slate-400">
-              {volume === 0 ? <VolumeX className="h-4 w-4 shrink-0 text-sky-200" /> : <Volume2 className="h-4 w-4 shrink-0 text-sky-200" />}
-              <span className="sr-only">Volume</span>
-              <input aria-label="Volume" type="range" min="0" max="1" step="0.01" value={volume} onChange={handleVolumeChange} className="h-1.5 w-24 cursor-pointer accent-sky-300" />
-              <span className="w-8 text-right text-xs tabular-nums">{Math.round(volume * 100)}%</span>
-            </label>
-          )}
-          {hasQualityMenu && (
-            <label className="flex items-center gap-2 text-sm text-slate-400">
-              <span className="font-semibold">Quality</span>
-              <select value={quality} onChange={handleQualityChange} className="rounded-lg border border-white/15 bg-[#080d16] px-3 py-1.5 text-sm text-slate-100 transition focus:border-white/35 focus:outline-none focus:ring-2 focus:ring-white/10">
-                <option value={-1}>Auto</option>
-                {levels.map((level) => <option key={level.index} value={level.index}>{level.label}</option>)}
-              </select>
-            </label>
-          )}
-        </div>
-      )}
+
     </div>
   );
 }
