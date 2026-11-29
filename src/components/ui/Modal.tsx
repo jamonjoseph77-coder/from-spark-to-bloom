@@ -33,7 +33,7 @@ export function Modal({ label, onClose, children, wide = false, immersive = fals
         aria-modal={!compact}
         aria-label={label}
         onClick={(event) => event.stopPropagation()}
-        className={`pointer-events-auto relative w-full animate-rise-in shadow-2xl ${compact ? 'max-w-xs rounded-2xl border border-white/15 bg-ink-900 p-3' : immersive ? `h-[100dvh] max-w-[520px] overflow-hidden rounded-none border-0 bg-black p-0 sm:h-[min(94dvh,920px)] sm:rounded-3xl sm:border sm:border-white/10 ${contained ? 'flex items-center justify-center' : ''}` : `${wide ? 'max-w-5xl' : 'max-w-lg'} max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-ink-900 p-4 sm:max-h-[calc(100dvh-2rem)] sm:p-6`}`}
+        className={`pointer-events-auto relative w-full animate-rise-in shadow-2xl ${compact ? 'max-w-xs rounded-2xl border border-white/15 bg-ink-900 p-3' : immersive ? `h-[100dvh] w-full max-w-none overflow-hidden rounded-none border-0 bg-black p-0 sm:h-[min(94dvh,920px)] sm:max-w-6xl sm:rounded-3xl sm:border sm:border-white/10 ${contained ? 'flex items-center justify-center' : ''}` : `${wide ? 'max-w-5xl' : 'max-w-lg'} max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-ink-900 p-4 sm:max-h-[calc(100dvh-2rem)] sm:p-6`}`}
       >
         {showCloseButton && <button
           type="button"

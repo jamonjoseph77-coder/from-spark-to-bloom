@@ -18,39 +18,46 @@ export function VideoDialog({ url, label, heading, onClose, contentKey, imageUrl
   const embedUrl = direct ? null : toEmbedUrl(url, { autoplay: true });
 
   return (
-    <Modal label={label} onClose={onClose} wide>
-      <div className="space-y-4 pr-8">
-        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/10 px-1 pb-4">
-          <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[.18em] text-emerald-200/90">{direct ? 'Cinema Player' : youtube ? 'Official source · YouTube' : 'Official external source'}</p>
-            <h2 className="mt-1 text-lg font-semibold leading-snug text-white sm:text-xl">{heading || label}</h2>
+    <Modal label={label} onClose={onClose} wide immersive contained>
+      <div className="flex max-h-full w-full flex-col items-center justify-center overflow-y-auto overscroll-contain px-0 py-12 sm:px-8 sm:py-10">
+        <div className="w-full max-w-6xl">
+          <div className="relative w-full overflow-hidden bg-black sm:rounded-xl sm:ring-1 sm:ring-white/10">
+            {direct && <VideoPlayer src={url} title={label} autoPlay layout="landscape" />}
+            {embedUrl && (
+              <div className="relative aspect-video w-full bg-black">
+                <iframe
+                  src={embedUrl}
+                  loading="eager"
+                  title={label}
+                  className="absolute inset-0 h-full w-full border-0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture; fullscreen; web-share"
+                  allowFullScreen
+                  referrerPolicy="strict-origin-when-cross-origin"
+                />
+              </div>
+            )}
+            {!direct && !embedUrl && (
+              <div className="flex aspect-video items-center justify-center bg-[#080e17] p-6 text-center">
+                <p className="max-w-md text-sm text-slate-300">
+                  This video link cannot be played here. Ask an administrator to use a direct video link or a YouTube or Vimeo link.
+                </p>
+              </div>
+            )}
           </div>
-          <span className="shrink-0 rounded-full border border-white/10 bg-white/[.04] px-3 py-1.5 text-[10px] font-semibold text-slate-300">{direct ? 'Direct file' : 'Embedded playback'}</span>
+
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 px-3 sm:px-1">
+            <div className="min-w-0">
+              <h2 className="truncate text-base font-semibold text-white sm:text-lg">{heading || label}</h2>
+              <p className="mt-1 text-[11px] text-slate-400">{direct ? 'Playing on Cinema' : youtube ? 'Official YouTube embed' : 'Official external video'}</p>
+            </div>
+            {presenceTitleId && <div className="w-full sm:max-w-sm"><CinemaPresence key={`${presenceTitleId}:trailer`} titleId={presenceTitleId} placement="trailer_header" /></div>}
+          </div>
+          {contentKey && (
+            <div className="mt-3 border-t border-white/10 px-3 pt-3 sm:px-1">
+              <ContentEngagement contentKey={contentKey} title={heading || label} href={window.location.href} imageUrl={imageUrl} />
+            </div>
+          )}
         </div>
-        {direct && <VideoPlayer src={url} title={label} />}
-        {embedUrl && (
-          <div className="relative aspect-video min-h-[190px] w-full overflow-hidden rounded-xl bg-black ring-1 ring-white/10 shadow-[0_18px_55px_rgba(0,0,0,.34)] sm:min-h-0">
-            <iframe
-              src={embedUrl}
-              loading="eager"
-              title={label}
-              className="absolute inset-0 h-full w-full border-0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture; fullscreen; web-share"
-              allowFullScreen
-              referrerPolicy="strict-origin-when-cross-origin"
-            />
-          </div>
-        )}
-        {presenceTitleId && <CinemaPresence key={`${presenceTitleId}:trailer`} titleId={presenceTitleId} placement="trailer_header" />}
-        {!direct && embedUrl && (
-          <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.04] px-4 py-2.5 text-xs font-semibold text-slate-300 transition hover:border-emerald-200/35 hover:bg-white/[.08]">If playback is blocked, open the original video</a>
-        )}
-        {!direct && !embedUrl && (
-          <p className="rounded-xl border border-white/10 bg-ink-850 p-4 text-sm text-slate-400">
-            This video link cannot be played here. Ask an administrator to use a direct video link or a YouTube or Vimeo link.
-          </p>
-        )}
-        {contentKey && <div className="border-t border-white/10 pt-4"><ContentEngagement contentKey={contentKey} title={heading || label} href={window.location.href} imageUrl={imageUrl} /></div>}
       </div>
     </Modal>
   );
