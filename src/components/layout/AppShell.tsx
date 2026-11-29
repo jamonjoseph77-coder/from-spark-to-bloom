@@ -7,6 +7,7 @@ import { AnalyticsConsent } from '@/components/layout/AnalyticsConsent';
 import { AdvertisingConsent } from '@/components/layout/AdvertisingConsent';
 import type { Route } from '@/lib/router';
 import './cinema-premium-polish.css';
+import './cinema-readable-type.css';
 
 interface AppShellProps { route: Route; children: ReactNode }
 
