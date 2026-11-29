@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type ChangeEvent, type SyntheticEvent } from 'react';
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import type Hls from 'hls.js';
-import { AlertTriangle, Loader2, Radio, Volume2, VolumeX } from 'lucide-react';
+import { AlertTriangle, Loader2, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { isHlsUrl } from '@/lib/media';
 import { CinemaPresence } from '@/components/title/CinemaPresence';
 
@@ -30,11 +30,6 @@ interface VideoPlayerProps {
   analyticsTitleId?: string;
 }
 
-interface QualityLevel {
-  index: number;
-  label: string;
-}
-
 type PlayerStatus = 'loading' | 'ready' | 'error';
 
 const SAVE_INTERVAL_SECONDS = 10;
@@ -57,11 +52,10 @@ export function VideoPlayer({
   const analyticsCompletedRef = useRef(false);
   const [status, setStatus] = useState<PlayerStatus>('loading');
   const [errorText, setErrorText] = useState(PLAYBACK_ERROR);
-  const [levels, setLevels] = useState<QualityLevel[]>([]);
-  const [quality, setQuality] = useState(-1);
   const [volume, setVolume] = useState(0.85);
   const lastAudibleVolumeRef = useRef(0.85);
   const [isMuted, setIsMuted] = useState(muted);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => { onProgressRef.current = onProgress; }, [onProgress]);
@@ -73,6 +67,16 @@ export function VideoPlayer({
     setIsMuted(nextMuted);
     if (video) video.muted = nextMuted;
   }, [muted, src]);
+
+  function togglePlayback() {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      playRequestedRef.current = true;
+      hlsRef.current?.startLoad();
+      void video.play().catch(() => setStatus('error'));
+    } else video.pause();
+  }
 
   function toggleMute() {
     const video = videoRef.current;
@@ -106,8 +110,6 @@ export function VideoPlayer({
 
     setStatus('loading');
     setErrorText(PLAYBACK_ERROR);
-    setLevels([]);
-    setQuality(-1);
     lastSavedRef.current = 0;
     playRequestedRef.current = false;
     analyticsStartedRef.current = false;
@@ -154,12 +156,8 @@ export function VideoPlayer({
           startLevel: -1,
         });
         hlsRef.current = hls;
-        hls.on(HlsLib.Events.MANIFEST_PARSED, (_event, data) => {
+        hls.on(HlsLib.Events.MANIFEST_PARSED, () => {
           if (cancelled) return;
-          setLevels(data.levels.map((level, index) => ({
-            index,
-            label: level.height ? `${level.height}p` : `${Math.round(level.bitrate / 1000)} kbps`,
-          })));
           if (autoPlay || playRequestedRef.current) hls?.startLoad();
           setStatus('ready');
         });
@@ -268,43 +266,16 @@ export function VideoPlayer({
     reportProgress(video, false);
   }
 
-  function handleQualityChange(event: ChangeEvent<HTMLSelectElement>) {
-    const next = Number(event.target.value);
-    setQuality(next);
-    if (hlsRef.current) hlsRef.current.currentLevel = next;
-  }
-
-  function handleVolumeChange(event: ChangeEvent<HTMLInputElement>) {
-    const next = Math.min(1, Math.max(0, Number(event.target.value)));
-    setVolume(next);
-    if (next > 0) lastAudibleVolumeRef.current = next;
-    const video = videoRef.current;
-    if (video) {
-      video.volume = next;
-      if (next > 0 && video.muted) video.muted = false;
-      const nextMuted = video.muted || next === 0;
-      setIsMuted(nextMuted);
-      if (isMuted !== nextMuted) onMutedChange?.(nextMuted);
-    }
-  }
-
-  const hasQualityMenu = levels.length > 1;
-
   return (
-    <div className={`cinema-video-player mx-auto w-full ${layout === 'portrait' ? 'h-full space-y-0 rounded-none border-0 bg-transparent p-0 shadow-none' : 'space-y-3 rounded-[1.65rem] border border-white/10 bg-[#080b0a] p-2 shadow-[0_28px_90px_rgba(0,0,0,.5)] sm:p-3'}`}>
-      {layout === 'landscape' && <div className="flex items-center justify-between gap-3 px-2 pt-1">
-        <div className="min-w-0"><p className="text-[9px] font-black uppercase tracking-[.24em] text-slate-200/80">Cinema player</p><p className="mt-1 truncate text-sm font-semibold text-slate-100">{title}</p></div>
-        {isLive && <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-rose-300/20 bg-rose-400/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-rose-200"><Radio className="h-3 w-3" /> Live</span>}
-      </div>}
-      <div aria-busy={status === "loading"} className={`cinema-video-stage relative mx-auto overflow-hidden bg-black ${layout === 'portrait' ? 'h-full min-h-0 w-full max-w-full rounded-none shadow-none ring-0' : 'aspect-video w-full rounded-[1.25rem] shadow-2xl shadow-black/60 ring-1 ring-white/10'}`}>
+    <div className={`cinema-video-player group/cinema-player mx-auto w-full overflow-hidden bg-black ${layout === 'portrait' ? 'h-full rounded-none' : 'rounded-2xl'}`}>
+      <div aria-busy={status === "loading"} className={`cinema-video-stage relative mx-auto overflow-hidden bg-black ${layout === 'portrait' ? 'h-full min-h-0 w-full max-w-full' : 'aspect-video w-full'}`}>
         <video
           ref={videoRef}
-          className="h-full w-full bg-black object-contain"
-          controls={showControls}
-          controlsList="nodownload"
+          className="h-full w-full bg-black object-cover"
+          controls={false}
           playsInline
           autoPlay={autoPlay}
-          onPlay={() => { playRequestedRef.current = true; hlsRef.current?.startLoad(); onPlaybackStateChangeRef.current?.('playing'); if (!analyticsStartedRef.current) { analyticsStartedRef.current = true; void reportMarketplacePlaybackEvent('playback_start'); } }}
+          onPlay={() => { setIsPlaying(true); playRequestedRef.current = true; hlsRef.current?.startLoad(); onPlaybackStateChangeRef.current?.('playing'); if (!analyticsStartedRef.current) { analyticsStartedRef.current = true; void reportMarketplacePlaybackEvent('playback_start'); } }}
           muted={isMuted}
           preload={autoPlay ? 'auto' : 'metadata'}
           poster={poster || undefined}
@@ -335,17 +306,30 @@ export function VideoPlayer({
           onPause={(event) => {
             setStatus('ready');
             reportProgress(event.currentTarget, false);
+            setIsPlaying(false);
             onPlaybackStateChangeRef.current?.(event.currentTarget.ended ? 'ended' : 'paused');
           }}
           onEnded={(event) => {
             reportProgress(event.currentTarget, true);
             if (!analyticsCompletedRef.current) { analyticsCompletedRef.current = true; void reportMarketplacePlaybackEvent('playback_complete'); }
+            setIsPlaying(false);
             onPlaybackStateChangeRef.current?.('ended');
           }}
           onError={handleVideoError}
         >
           {subtitleUrl && <track kind="subtitles" src={subtitleUrl} srcLang="en" label="Subtitles" />}
         </video>
+
+        {showControls && status !== 'error' && status !== 'loading' && (
+          <div className="pointer-events-none absolute inset-0 flex items-end justify-between p-3 opacity-100 transition-opacity duration-200 sm:p-4 sm:opacity-0 sm:group-hover/cinema-player:opacity-100 sm:group-focus-within/cinema-player:opacity-100">
+            <button type="button" onClick={togglePlayback} aria-label={isPlaying ? 'Pause video' : 'Play video'} className="pointer-events-auto grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-black/65 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-black/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80">
+              {isPlaying ? <Pause className="h-5 w-5 fill-current" /> : <Play className="ml-0.5 h-5 w-5 fill-current" />}
+            </button>
+            <button type="button" onClick={toggleMute} aria-label={isMuted ? 'Unmute video' : 'Mute video'} aria-pressed={!isMuted} className="pointer-events-auto grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-black/65 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-black/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80">
+              {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+            </button>
+          </div>
+        )}
 
         {showPausePresence && pausePresenceTitleId && status !== 'error' && (
           <div className="pointer-events-none absolute inset-x-4 bottom-20 z-30 flex justify-center">
@@ -355,18 +339,6 @@ export function VideoPlayer({
           </div>
         )}
 
-        {showMuteToggle && status !== 'error' && (
-          <button
-            type="button"
-            onClick={toggleMute}
-            aria-label={isMuted ? 'Turn Sound On' : 'Mute Video'}
-            aria-pressed={!isMuted}
-            className="absolute right-4 top-20 z-40 grid h-12 w-12 touch-manipulation place-items-center rounded-full border border-white/30 bg-black/80 text-white shadow-[0_8px_28px_rgba(0,0,0,.65)] backdrop-blur-xl transition hover:border-white/55 hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 active:scale-95"
-          >
-            {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5 text-slate-200" />}
-            <span className="sr-only">{isMuted ? 'Sound Off' : 'Sound On'}</span>
-          </button>
-        )}
         {status === 'loading' && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35">
             <Loader2 className="h-10 w-10 animate-spin text-cinema-300" aria-label="Loading video" />
@@ -384,28 +356,7 @@ export function VideoPlayer({
         )}
       </div>
 
-      {(layout !== 'portrait' && (hasQualityMenu || isLive || status === 'ready')) && (
-        <div className="flex flex-wrap items-center gap-3">
-          {isLive && <span className="inline-flex items-center gap-2 rounded-full bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-300"><Radio className="h-3.5 w-3.5" /> Live</span>}
-          {status === 'ready' && (
-            <label className="flex min-w-0 items-center gap-2 text-sm text-slate-400">
-              {volume === 0 ? <VolumeX className="h-4 w-4 shrink-0 text-sky-200" /> : <Volume2 className="h-4 w-4 shrink-0 text-sky-200" />}
-              <span className="sr-only">Volume</span>
-              <input aria-label="Volume" type="range" min="0" max="1" step="0.01" value={volume} onChange={handleVolumeChange} className="h-1.5 w-24 cursor-pointer accent-sky-300" />
-              <span className="w-8 text-right text-xs tabular-nums">{Math.round(volume * 100)}%</span>
-            </label>
-          )}
-          {hasQualityMenu && (
-            <label className="flex items-center gap-2 text-sm text-slate-400">
-              <span className="font-semibold">Quality</span>
-              <select value={quality} onChange={handleQualityChange} className="rounded-lg border border-white/15 bg-[#080d16] px-3 py-1.5 text-sm text-slate-100 transition focus:border-white/35 focus:outline-none focus:ring-2 focus:ring-white/10">
-                <option value={-1}>Auto</option>
-                {levels.map((level) => <option key={level.index} value={level.index}>{level.label}</option>)}
-              </select>
-            </label>
-          )}
-        </div>
-      )}
+
     </div>
   );
 }
