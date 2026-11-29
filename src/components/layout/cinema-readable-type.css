@@ -1,0 +1,11 @@
+/* Cinema readability layer: improve supporting-copy contrast without changing layout or component behaviour. */
+.cinema-app-shell .text-slate-400 { color: #b7c5d5 !important; }
+.cinema-app-shell .text-slate-500 { color: #96a8bc !important; }
+.cinema-app-shell .text-slate-600 { color: #8295aa !important; }
+.cinema-app-shell :where(input, textarea, select)::placeholder { color: #9aadc2; opacity: 1; }
+.cinema-app-shell :where(h1, h2, h3) { text-wrap: balance; }
+@media (prefers-contrast: more) {
+  .cinema-app-shell .text-slate-400,
+  .cinema-app-shell .text-slate-500,
+  .cinema-app-shell .text-slate-600 { color: #d4deea !important; }
+}
