@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Clapperboard } from 'lucide-react';
 import { EpisodeList } from '@/components/title/EpisodeList';
 import { VideoPlayer } from '@/components/player/VideoPlayer';
@@ -34,9 +34,18 @@ function findCurrentEpisode(seasons: SeasonWithEpisodes[], title: Title, episode
 export function WatchPage({ titleId, episodeId }: { titleId: string; episodeId: string | null }) {
   const { user } = useAuth();
   const [playbackState, setPlaybackState] = useState<'idle' | 'playing' | 'paused' | 'ended'>('idle');
+  const playerRef = useRef<HTMLDivElement>(null);
   useEffect(() => { setPlaybackState('idle'); }, [titleId, episodeId]);
   const { progress, saveProgress } = useLibrary();
   const { data, error, reload } = useAsyncData(() => fetchTitleDetail(titleId), [titleId]);
+
+  useEffect(() => {
+    if (!data?.title) return;
+    const frame = window.requestAnimationFrame(() => {
+      playerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [data?.title?.id, titleId, episodeId]);
 
   const current = useMemo(
     () => (data?.title ? findCurrentEpisode(data.seasons, data.title, episodeId) : null),
@@ -87,6 +96,7 @@ export function WatchPage({ titleId, episodeId }: { titleId: string; episodeId: 
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-6">
+          <div ref={playerRef} id="video-player-container" className="scroll-mt-24 space-y-3">
           {source.trim() && directSource && playbackState === 'idle' && (
             <CinemaPresence key={`${contentId}:opening`} titleId={title.id} placement="opening_slate" />
           )}
@@ -141,6 +151,7 @@ export function WatchPage({ titleId, episodeId }: { titleId: string; episodeId: 
               description="A playback link has not been added for this title. It will appear here once it is connected."
             />
           )}
+          </div>
           {title.is_published && source.trim() && directSource && playbackState === 'playing' && (
             <CinemaPresence key={`${contentId}:companion`} titleId={title.id} placement="companion_offer" />
           )}
