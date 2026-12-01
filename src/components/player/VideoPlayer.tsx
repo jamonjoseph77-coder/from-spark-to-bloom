@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import type Hls from 'hls.js';
-import { AlertTriangle, Loader2, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { AlertTriangle, Loader2, Play } from 'lucide-react';
 import { isHlsUrl } from '@/lib/media';
 import { CinemaPresence } from '@/components/title/CinemaPresence';
 
@@ -267,12 +267,12 @@ export function VideoPlayer({
   }
 
   return (
-    <div className={`cinema-video-player group/cinema-player mx-auto w-full overflow-hidden bg-black ${layout === 'portrait' ? 'h-full rounded-none' : 'rounded-xl shadow-[0_25px_85px_rgba(0,0,0,.5)]'}`}>
+    <div className={`cinema-video-player group/cinema-player mx-auto w-full overflow-hidden bg-black ${layout === 'portrait' ? 'h-full rounded-none' : 'rounded-2xl border border-white/10 shadow-[0_28px_90px_rgba(0,0,0,.62)]'}`}>
       <div aria-busy={status === "loading"} className={`cinema-video-stage relative mx-auto overflow-hidden bg-black ${layout === 'portrait' ? 'h-full min-h-0 w-full max-w-full' : 'aspect-video w-full'}`}>
         <video
           ref={videoRef}
           className="h-full w-full bg-black object-contain"
-          controls={false}
+          controls={showControls}
           playsInline
           autoPlay={autoPlay}
           onPlay={() => { setIsPlaying(true); playRequestedRef.current = true; hlsRef.current?.startLoad(); onPlaybackStateChangeRef.current?.('playing'); if (!analyticsStartedRef.current) { analyticsStartedRef.current = true; void reportMarketplacePlaybackEvent('playback_start'); } }}
@@ -320,14 +320,11 @@ export function VideoPlayer({
           {subtitleUrl && <track kind="subtitles" src={subtitleUrl} srcLang="en" label="Subtitles" />}
         </video>
 
-        {showControls && status !== 'error' && status !== 'loading' && (
+        {showControls && !isPlaying && status === 'ready' && (
           <div className="pointer-events-none absolute inset-0 opacity-100 transition-opacity duration-300 sm:opacity-0 sm:group-hover/cinema-player:opacity-100 sm:group-focus-within/cinema-player:opacity-100">
             <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10" />
             <button type="button" onClick={togglePlayback} aria-label={isPlaying ? 'Pause video' : 'Play video'} className="pointer-events-auto absolute left-1/2 top-1/2 grid h-[68px] w-[68px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/35 bg-black/35 text-white shadow-[0_12px_55px_rgba(0,0,0,.55)] backdrop-blur-xl transition duration-300 hover:scale-110 hover:border-white/70 hover:bg-black/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 sm:h-[82px] sm:w-[82px]">
-              {isPlaying ? <Pause className="h-7 w-7 fill-current sm:h-8 sm:w-8" /> : <Play className="ml-1 h-7 w-7 fill-current sm:h-8 sm:w-8" />}
-            </button>
-            <button type="button" onClick={toggleMute} aria-label={isMuted ? 'Unmute video' : 'Mute video'} aria-pressed={!isMuted} className="pointer-events-auto absolute bottom-5 right-5 grid h-11 w-11 place-items-center rounded-full border border-white/25 bg-black/45 text-white shadow-lg backdrop-blur-xl transition duration-200 hover:scale-105 hover:border-white/60 hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 sm:bottom-6 sm:right-6">
-              {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+              <Play className="ml-1 h-7 w-7 fill-current sm:h-8 sm:w-8" />
             </button>
             <span className="absolute bottom-6 left-6 select-none text-[9px] font-black uppercase tracking-[.28em] text-white/70">CINEMA</span>
           </div>

@@ -52,13 +52,11 @@ export function TopBar() {
         </div>
       </form>
       <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-        {user && (
-          <button type="button" aria-label="Privacy choices" title="Privacy choices"
-            onClick={() => window.dispatchEvent(new Event("cinema:open-privacy-choices"))}
-            className="grid h-9 w-9 place-items-center rounded-full text-[#b4c3d4] transition hover:bg-white/10 hover:text-[#c9def6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a9c8ec]/50">
-            <ShieldCheck className="h-4 w-4" />
-          </button>
-        )}
+        <button type="button" aria-label="Privacy choices" title="Privacy choices"
+          onClick={() => window.dispatchEvent(new Event("cinema:open-privacy-choices"))}
+          className="grid h-9 w-9 place-items-center rounded-full text-[#b4c3d4] transition hover:bg-white/10 hover:text-[#c9def6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a9c8ec]/50">
+          <ShieldCheck className="h-4 w-4" />
+        </button>
         {user && <NotificationBell userId={user.id} />}
         {user ? (
           <a href="/profile" aria-label="Your profile" title={profile?.display_name || user.email || 'Your profile'} className="rounded-full ring-2 ring-[#83addb]/35 transition hover:ring-[#a9c8ec] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c9def6]">
