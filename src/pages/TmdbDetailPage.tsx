@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { ArrowLeft, Play, Star } from 'lucide-react';
-import { VideoDialog } from '@/components/player/VideoDialog';
-import type { VideoSource } from '@/lib/videoSource';
+import { VideoModal, type VideoItem } from '@/components/VideoModal';
 import { TmdbAttribution } from '@/components/tmdb/TmdbAttribution';
 import { TmdbErrorState } from '@/components/tmdb/TmdbErrorState';
 import { Artwork } from '@/components/ui/Artwork';
@@ -21,7 +20,7 @@ function formatReleaseDate(value: string): string {
 }
 
 export function TmdbDetailPage({ mediaType, id }: { mediaType: TmdbMediaType; id: number }) {
-  const [activeVideo, setActiveVideo] = useState<VideoSource | null>(null);
+  const [activeVideo, setActiveVideo] = useState<VideoItem | null>(null);
   const { data, error, loading, reload } = useAsyncData(() => fetchTmdbDetail(mediaType, id), [mediaType, id]);
   const { data: kinoVideos = [] } = useAsyncData(() => fetchKinoCheckVideos(mediaType, id), [mediaType, id]);
   const { data: localTitles = [] } = useAsyncData(fetchPublishedTitles, []);
@@ -68,7 +67,7 @@ export function TmdbDetailPage({ mediaType, id }: { mediaType: TmdbMediaType; id
             {data.tagline && <p className="text-base italic text-slate-300">{data.tagline}</p>}
             <div className="flex flex-wrap items-center gap-3">
               {canonicalTitle && <a href={`/title/${canonicalTitle.id}`} className="inline-flex items-center gap-2 rounded-full border border-sky-200/25 bg-sky-300/10 px-4 py-2 text-sm font-semibold text-sky-100 transition hover:border-sky-200/40 hover:bg-sky-300/15">Open This Title In Cinema</a>}
-              {trailer && <button type="button" onClick={() => setActiveVideo({ url: `https://www.youtube.com/watch?v=${trailer.key}`, label: `${data.title} trailer`, heading: `Trailer: ${data.title}` })} className="inline-flex items-center gap-2 rounded-full border border-sky-200/25 bg-sky-300/10 px-4 py-2 text-sm font-semibold text-sky-100 transition hover:border-sky-200/40 hover:bg-sky-300/15"><Play className="h-4 w-4 fill-current" /> Watch trailer</button>}
+              {trailer && <button type="button" disabled={!trailer.key?.trim()} onClick={() => trailer.key?.trim() && setActiveVideo({ key: trailer.key, title: `${data.title} – Trailer` })} className="inline-flex items-center gap-2 rounded-full border border-sky-200/25 bg-sky-300/10 px-4 py-2 text-sm font-semibold text-sky-100 transition hover:border-sky-200/40 hover:bg-sky-300/15 disabled:cursor-not-allowed disabled:opacity-50"><Play className="h-4 w-4 fill-current" /> Watch trailer</button>}
               {data.rating !== null && (
                 <span className="flex items-center gap-1.5 rounded-full bg-amber-400/15 px-3 py-1.5 text-sm font-semibold text-amber-300">
                   <Star className="h-4 w-4 fill-current" aria-hidden="true" />
@@ -128,7 +127,7 @@ export function TmdbDetailPage({ mediaType, id }: { mediaType: TmdbMediaType; id
                       <p className="mt-1 whitespace-normal break-words text-sm font-semibold leading-6 text-white">{video.name}</p>
                       <p className="mt-1 text-[11px] text-slate-500">Provided by the original video publisher</p>
                     </div>
-                    <button type="button" onClick={() => setActiveVideo({ url: `https://www.youtube.com/watch?v=${video.key}`, label: `${data.title} ${video.kind.toLowerCase()}`, heading: `${video.kind}: ${data.title}` })} className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full border border-white/15 bg-white/[.06] px-4 py-2.5 text-xs font-semibold text-slate-100 transition hover:border-sky-200/30 hover:bg-sky-300/10 sm:self-auto">
+                    <button type="button" disabled={!video.key?.trim()} onClick={() => video.key?.trim() && setActiveVideo({ key: video.key, title: video.name })} className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full border border-white/15 bg-white/[.06] px-4 py-2.5 text-xs font-semibold text-slate-100 transition hover:border-sky-200/30 hover:bg-sky-300/10 sm:self-auto disabled:cursor-not-allowed disabled:opacity-50">
                       <Play className="h-3.5 w-3.5 fill-current" /> Play YouTube Video
                     </button>
                   </article>
@@ -147,7 +146,7 @@ export function TmdbDetailPage({ mediaType, id }: { mediaType: TmdbMediaType; id
       </div>
 
       <TmdbAttribution />
-      {activeVideo && <VideoDialog {...activeVideo} onClose={() => setActiveVideo(null)} />}
+      <VideoModal video={activeVideo} onClose={() => setActiveVideo(null)} />
     </div>
   );
 }
