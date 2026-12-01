@@ -267,7 +267,7 @@ export function VideoPlayer({
   }
 
   return (
-    <div className={`cinema-video-player group/cinema-player mx-auto w-full overflow-hidden bg-black ${layout === 'portrait' ? 'h-full rounded-none' : 'rounded-xl shadow-[0_25px_85px_rgba(0,0,0,.5)]'}`}>
+    <div className={`cinema-video-player group/cinema-player mx-auto w-full overflow-hidden bg-black ${layout === 'portrait' ? 'h-full rounded-none' : 'rounded-2xl border border-white/10 shadow-[0_28px_90px_rgba(0,0,0,.62)]'}`}>
       <div aria-busy={status === "loading"} className={`cinema-video-stage relative mx-auto overflow-hidden bg-black ${layout === 'portrait' ? 'h-full min-h-0 w-full max-w-full' : 'aspect-video w-full'}`}>
         <video
           ref={videoRef}
@@ -324,7 +324,7 @@ export function VideoPlayer({
           <div className="pointer-events-none absolute inset-0 opacity-100 transition-opacity duration-300 sm:opacity-0 sm:group-hover/cinema-player:opacity-100 sm:group-focus-within/cinema-player:opacity-100">
             <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10" />
             <button type="button" onClick={togglePlayback} aria-label={isPlaying ? 'Pause video' : 'Play video'} className="pointer-events-auto absolute left-1/2 top-1/2 grid h-[68px] w-[68px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/35 bg-black/35 text-white shadow-[0_12px_55px_rgba(0,0,0,.55)] backdrop-blur-xl transition duration-300 hover:scale-110 hover:border-white/70 hover:bg-black/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 sm:h-[82px] sm:w-[82px]">
-              {isPlaying ? <Pause className="h-7 w-7 fill-current sm:h-8 sm:w-8" /> : <Play className="ml-1 h-7 w-7 fill-current sm:h-8 sm:w-8" />}
+              <Play className="ml-1 h-7 w-7 fill-current sm:h-8 sm:w-8" />
             </button>
             <span className="absolute bottom-6 left-6 select-none text-[9px] font-black uppercase tracking-[.28em] text-white/70">CINEMA</span>
           </div>
