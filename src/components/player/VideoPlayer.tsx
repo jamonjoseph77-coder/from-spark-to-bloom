@@ -35,13 +35,23 @@ type PlayerStatus = 'loading' | 'ready' | 'error';
 const SAVE_INTERVAL_SECONDS = 10;
 const MIN_SAVED_POSITION_SECONDS = 1;
 const COMPLETE_RATIO = 0.95;
-const PLAYBACK_ERROR = 'This Video Could Not Be Played. The Link May Be Offline, Or The Host May Not Allow Playback In A Browser.\n\nfunction formatPlayerTime(seconds: number) {\n  if (!Number.isFinite(seconds) || seconds < 0) return '0:00';\n  const total = Math.floor(seconds);\n  const hours = Math.floor(total / 3600);\n  const minutes = Math.floor((total % 3600) / 60);\n  const remainder = total % 60;\n  return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${String(remainder).padStart(2, '0')}` : `${minutes}:${String(remainder).padStart(2, '0')}`;\n}
+const PLAYBACK_ERROR = 'This Video Could Not Be Played. The Link May Be Offline, Or The Host May Not Allow Playback In A Browser.
+
+function formatPlayerTime(seconds: number) {
+  if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+  const total = Math.floor(seconds);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const remainder = total % 60;
+  return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${String(remainder).padStart(2, '0')}` : `${minutes}:${String(remainder).padStart(2, '0')}`;
+}
 
 export function VideoPlayer({
   src, title, subtitleUrl, startAt = 0, poster, isLive = false,
   autoPlay = false, muted = false, showControls = true, showMuteToggle = false, onMutedChange, layout = 'landscape', onProgress, onPlaybackStateChange, pausePresenceTitleId, showPausePresence = false, analyticsTitleId,
 }: VideoPlayerProps) {
-  const videoRef = useRef<HTMLVideoElement>(null);\n  const stageRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const startAtRef = useRef(startAt);
   const onProgressRef = useRef(onProgress);
@@ -56,7 +66,11 @@ export function VideoPlayer({
   const lastAudibleVolumeRef = useRef(0.85);
   const [isMuted, setIsMuted] = useState(muted);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [retryCount, setRetryCount] = useState(0);\n  const [currentTime, setCurrentTime] = useState(startAt);\n  const [duration, setDuration] = useState(0);\n  const [isFullscreen, setIsFullscreen] = useState(false);\n  const [playbackRate, setPlaybackRate] = useState(1);
+  const [retryCount, setRetryCount] = useState(0);
+  const [currentTime, setCurrentTime] = useState(startAt);
+  const [duration, setDuration] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [playbackRate, setPlaybackRate] = useState(1);
 
   useEffect(() => { onProgressRef.current = onProgress; }, [onProgress]);
   useEffect(() => { onPlaybackStateChangeRef.current = onPlaybackStateChange; }, [onPlaybackStateChange]);
@@ -68,7 +82,30 @@ export function VideoPlayer({
     if (video) video.muted = nextMuted;
   }, [muted, src]);
 
-  function seekTo(value: number) {\n    const video = videoRef.current;\n    if (!video || !Number.isFinite(video.duration)) return;\n    video.currentTime = Math.min(video.duration, Math.max(0, value));\n    setCurrentTime(video.currentTime);\n  }\n\n  function skipBy(seconds: number) {\n    const video = videoRef.current;\n    if (video) seekTo(video.currentTime + seconds);\n  }\n\n  async function toggleFullscreen() {\n    const target = stageRef.current;\n    if (!target) return;\n    try {\n      if (document.fullscreenElement) await document.exitFullscreen();\n      else await target.requestFullscreen();\n    } catch {\n      // Fullscreen is optional on browsers that do not expose the API.\n    }\n  }\n\n  function togglePlayback() {
+  function seekTo(value: number) {
+    const video = videoRef.current;
+    if (!video || !Number.isFinite(video.duration)) return;
+    video.currentTime = Math.min(video.duration, Math.max(0, value));
+    setCurrentTime(video.currentTime);
+  }
+
+  function skipBy(seconds: number) {
+    const video = videoRef.current;
+    if (video) seekTo(video.currentTime + seconds);
+  }
+
+  async function toggleFullscreen() {
+    const target = stageRef.current;
+    if (!target) return;
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await target.requestFullscreen();
+    } catch {
+      // Fullscreen is optional on browsers that do not expose the API.
+    }
+  }
+
+  function togglePlayback() {
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) {
@@ -94,7 +131,28 @@ export function VideoPlayer({
     if (!nextMuted && video.paused) void video.play().catch(() => undefined);
   }
 
-  useEffect(() => {\n    const syncFullscreen = () => setIsFullscreen(document.fullscreenElement === stageRef.current);\n    document.addEventListener('fullscreenchange', syncFullscreen);\n    return () => document.removeEventListener('fullscreenchange', syncFullscreen);\n  }, []);\n\n  useEffect(() => {\n    const stage = stageRef.current;\n    if (!stage) return;\n    const handleKeyDown = (event: KeyboardEvent) => {\n      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement || event.target instanceof HTMLTextAreaElement) return;\n      if ([' ', 'k'].includes(event.key)) { event.preventDefault(); togglePlayback(); }\n      else if (event.key === 'ArrowLeft') { event.preventDefault(); skipBy(-10); }\n      else if (event.key === 'ArrowRight') { event.preventDefault(); skipBy(10); }\n      else if (event.key.toLowerCase() === 'f') { event.preventDefault(); void toggleFullscreen(); }\n      else if (event.key.toLowerCase() === 'm') { event.preventDefault(); toggleMute(); }\n    };\n    stage.addEventListener('keydown', handleKeyDown);\n    return () => stage.removeEventListener('keydown', handleKeyDown);\n  });\n\n  // Never leave a player spinning indefinitely when a provider stalls or blocks playback.
+  useEffect(() => {
+    const syncFullscreen = () => setIsFullscreen(document.fullscreenElement === stageRef.current);
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    return () => document.removeEventListener('fullscreenchange', syncFullscreen);
+  }, []);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement || event.target instanceof HTMLTextAreaElement) return;
+      if ([' ', 'k'].includes(event.key)) { event.preventDefault(); togglePlayback(); }
+      else if (event.key === 'ArrowLeft') { event.preventDefault(); skipBy(-10); }
+      else if (event.key === 'ArrowRight') { event.preventDefault(); skipBy(10); }
+      else if (event.key.toLowerCase() === 'f') { event.preventDefault(); void toggleFullscreen(); }
+      else if (event.key.toLowerCase() === 'm') { event.preventDefault(); toggleMute(); }
+    };
+    stage.addEventListener('keydown', handleKeyDown);
+    return () => stage.removeEventListener('keydown', handleKeyDown);
+  });
+
+  // Never leave a player spinning indefinitely when a provider stalls or blocks playback.
   useEffect(() => {
     if (status !== 'loading') return;
     const timeoutId = window.setTimeout(() => {
