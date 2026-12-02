@@ -35,7 +35,7 @@ type PlayerStatus = 'loading' | 'ready' | 'error';
 const SAVE_INTERVAL_SECONDS = 10;
 const MIN_SAVED_POSITION_SECONDS = 1;
 const COMPLETE_RATIO = 0.95;
-const PLAYBACK_ERROR = 'This Video Could Not Be Played. The Link May Be Offline, Or The Host May Not Allow Playback In A Browser.
+const PLAYBACK_ERROR = 'This Video Could Not Be Played. The Link May Be Offline, Or The Host May Not Allow Playback In A Browser.';
 
 function formatPlayerTime(seconds: number) {
   if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
