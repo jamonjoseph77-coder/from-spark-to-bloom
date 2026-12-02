@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import type Hls from 'hls.js';
-import { AlertTriangle, Loader2, Play } from 'lucide-react';
+import { AlertTriangle, Loader2, Play, Pause, Volume2, VolumeX, Maximize2, Minimize2, SkipBack, SkipForward } from 'lucide-react';
 import { isHlsUrl } from '@/lib/media';
 import { CinemaPresence } from '@/components/title/CinemaPresence';
 
@@ -37,11 +37,21 @@ const MIN_SAVED_POSITION_SECONDS = 1;
 const COMPLETE_RATIO = 0.95;
 const PLAYBACK_ERROR = 'This Video Could Not Be Played. The Link May Be Offline, Or The Host May Not Allow Playback In A Browser.';
 
+function formatPlayerTime(seconds: number) {
+  if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+  const total = Math.floor(seconds);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const remainder = total % 60;
+  return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${String(remainder).padStart(2, '0')}` : `${minutes}:${String(remainder).padStart(2, '0')}`;
+}
+
 export function VideoPlayer({
   src, title, subtitleUrl, startAt = 0, poster, isLive = false,
-  autoPlay = false, muted = false, showControls = true, showMuteToggle = false, onMutedChange, layout = 'landscape', onProgress, onPlaybackStateChange, pausePresenceTitleId, showPausePresence = false, analyticsTitleId,
+  autoPlay = false, muted = false, showControls = true, showMuteToggle = true, onMutedChange, layout = 'landscape', onProgress, onPlaybackStateChange, pausePresenceTitleId, showPausePresence = false, analyticsTitleId,
 }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const startAtRef = useRef(startAt);
   const onProgressRef = useRef(onProgress);
@@ -57,6 +67,10 @@ export function VideoPlayer({
   const [isMuted, setIsMuted] = useState(muted);
   const [isPlaying, setIsPlaying] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
+  const [currentTime, setCurrentTime] = useState(startAt);
+  const [duration, setDuration] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [playbackRate, setPlaybackRate] = useState(1);
 
   useEffect(() => { onProgressRef.current = onProgress; }, [onProgress]);
   useEffect(() => { onPlaybackStateChangeRef.current = onPlaybackStateChange; }, [onPlaybackStateChange]);
@@ -67,6 +81,29 @@ export function VideoPlayer({
     setIsMuted(nextMuted);
     if (video) video.muted = nextMuted;
   }, [muted, src]);
+
+  function seekTo(value: number) {
+    const video = videoRef.current;
+    if (!video || !Number.isFinite(video.duration)) return;
+    video.currentTime = Math.min(video.duration, Math.max(0, value));
+    setCurrentTime(video.currentTime);
+  }
+
+  function skipBy(seconds: number) {
+    const video = videoRef.current;
+    if (video) seekTo(video.currentTime + seconds);
+  }
+
+  async function toggleFullscreen() {
+    const target = stageRef.current;
+    if (!target) return;
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await target.requestFullscreen();
+    } catch {
+      // Fullscreen is optional on browsers that do not expose the API.
+    }
+  }
 
   function togglePlayback() {
     const video = videoRef.current;
@@ -93,6 +130,27 @@ export function VideoPlayer({
     onMutedChange?.(nextMuted);
     if (!nextMuted && video.paused) void video.play().catch(() => undefined);
   }
+
+  useEffect(() => {
+    const syncFullscreen = () => setIsFullscreen(document.fullscreenElement === stageRef.current);
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    return () => document.removeEventListener('fullscreenchange', syncFullscreen);
+  }, []);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement || event.target instanceof HTMLTextAreaElement) return;
+      if ([' ', 'k'].includes(event.key)) { event.preventDefault(); togglePlayback(); }
+      else if (event.key === 'ArrowLeft') { event.preventDefault(); skipBy(-10); }
+      else if (event.key === 'ArrowRight') { event.preventDefault(); skipBy(10); }
+      else if (event.key.toLowerCase() === 'f') { event.preventDefault(); void toggleFullscreen(); }
+      else if (event.key.toLowerCase() === 'm') { event.preventDefault(); toggleMute(); }
+    };
+    stage.addEventListener('keydown', handleKeyDown);
+    return () => stage.removeEventListener('keydown', handleKeyDown);
+  });
 
   // Never leave a player spinning indefinitely when a provider stalls or blocks playback.
   useEffect(() => {
@@ -272,7 +330,7 @@ export function VideoPlayer({
         <video
           ref={videoRef}
           className="h-full w-full bg-black object-contain"
-          controls={showControls}
+          controls={false}
           playsInline
           autoPlay={autoPlay}
           onPlay={() => { setIsPlaying(true); playRequestedRef.current = true; hlsRef.current?.startLoad(); onPlaybackStateChangeRef.current?.('playing'); if (!analyticsStartedRef.current) { analyticsStartedRef.current = true; void reportMarketplacePlaybackEvent('playback_start'); } }}
@@ -281,7 +339,7 @@ export function VideoPlayer({
           poster={poster || undefined}
           aria-label={title}
           crossOrigin={subtitleUrl ? 'anonymous' : undefined}
-          onLoadedMetadata={handleLoadedMetadata}
+          onLoadedMetadata={(event) => { handleLoadedMetadata(event); setDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0); setCurrentTime(event.currentTarget.currentTime); }}
           onCanPlay={handleCanPlay}
           onCanPlayThrough={() => setStatus('ready')}
           onSeeked={() => setStatus('ready')}
@@ -292,7 +350,7 @@ export function VideoPlayer({
           onStalled={(event) => {
             if (!event.currentTarget.paused) setStatus('loading');
           }}
-          onTimeUpdate={handleTimeUpdate}
+          onTimeUpdate={(event) => { setCurrentTime(event.currentTarget.currentTime); if (Number.isFinite(event.currentTarget.duration)) setDuration(event.currentTarget.duration); handleTimeUpdate(event); }}
           onVolumeChange={(event) => {
             const video = event.currentTarget;
             const nextVolume = video.volume;
@@ -327,6 +385,66 @@ export function VideoPlayer({
               <Play className="ml-1 h-7 w-7 fill-current sm:h-8 sm:w-8" />
             </button>
             <span className="absolute bottom-6 left-6 select-none text-[9px] font-black uppercase tracking-[.28em] text-white/70">CINEMA</span>
+          </div>
+        )}
+
+        {showControls && status !== 'error' && (
+          <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black via-black/80 to-transparent px-3 pb-3 pt-16 text-white sm:px-5 sm:pb-4">
+            <div className="mb-2 flex items-center gap-3">
+              <span className="min-w-[42px] text-[11px] tabular-nums text-white/85">{formatPlayerTime(currentTime)}</span>
+              <input
+                aria-label="Seek video"
+                type="range"
+                min={0}
+                max={Math.max(duration, 0.1)}
+                step={0.1}
+                value={Math.min(currentTime, duration || currentTime)}
+                disabled={!duration || isLive}
+                onChange={(event) => seekTo(Number(event.target.value))}
+                className="h-1.5 min-w-0 flex-1 cursor-pointer accent-cinema-300 disabled:cursor-not-allowed disabled:opacity-40"
+              />
+              <span className="min-w-[42px] text-right text-[11px] tabular-nums text-white/75">{isLive ? 'LIVE' : formatPlayerTime(duration)}</span>
+            </div>
+            <div className="flex items-center gap-1 sm:gap-2">
+              <button type="button" onClick={togglePlayback} aria-label={isPlaying ? 'Pause' : 'Play'} className="grid h-9 w-9 place-items-center rounded-full transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cinema-300">
+                {isPlaying ? <Pause className="h-5 w-5 fill-current" /> : <Play className="ml-0.5 h-5 w-5 fill-current" />}
+              </button>
+              {!isLive && <>
+                <button type="button" onClick={() => skipBy(-10)} aria-label="Back 10 seconds" className="grid h-9 w-9 place-items-center rounded-full text-white/90 transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cinema-300"><SkipBack className="h-4 w-4" /><span className="sr-only">10 seconds</span></button>
+                <button type="button" onClick={() => skipBy(10)} aria-label="Forward 10 seconds" className="grid h-9 w-9 place-items-center rounded-full text-white/90 transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cinema-300"><SkipForward className="h-4 w-4" /></button>
+              </>}
+              {showMuteToggle && (
+                <div className="flex items-center gap-1">
+                  <button type="button" onClick={toggleMute} aria-label={isMuted ? 'Unmute' : 'Mute'} className="grid h-9 w-9 place-items-center rounded-full transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cinema-300">
+                    {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                  </button>
+                  <input aria-label="Volume" type="range" min={0} max={1} step={0.05} value={isMuted ? 0 : volume} onChange={(event) => {
+                    const next = Number(event.target.value);
+                    const video = videoRef.current;
+                    if (!video) return;
+                    video.volume = next;
+                    video.muted = next === 0;
+                    setVolume(next);
+                    setIsMuted(next === 0);
+                    if (next > 0) lastAudibleVolumeRef.current = next;
+                    onMutedChange?.(next === 0);
+                  }} className="hidden w-20 cursor-pointer accent-cinema-300 sm:block" />
+                </div>
+              )}
+              <span className="min-w-0 flex-1 truncate pl-1 text-[10px] font-semibold tracking-wide text-white/65 sm:text-xs">{title}</span>
+              {!isLive && (
+                <select aria-label="Playback speed" value={playbackRate} onChange={(event) => {
+                  const next = Number(event.target.value);
+                  if (videoRef.current) videoRef.current.playbackRate = next;
+                  setPlaybackRate(next);
+                }} className="h-8 rounded-md border border-white/15 bg-black/70 px-1.5 text-[10px] text-white outline-none focus:border-cinema-300 sm:px-2 sm:text-xs">
+                  {[0.75, 1, 1.25, 1.5, 1.75, 2].map((rate) => <option key={rate} value={rate}>{rate === 1 ? 'Normal' : `${rate}×`}</option>)}
+                </select>
+              )}
+              <button type="button" onClick={() => void toggleFullscreen()} aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'} className="grid h-9 w-9 place-items-center rounded-full transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cinema-300">
+                {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
         )}
 
