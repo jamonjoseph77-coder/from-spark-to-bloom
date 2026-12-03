@@ -31,6 +31,10 @@ import { Route as SportsRouteImport } from './routes/sports'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminClipsRouteImport } from './routes/admin.clips'
 import { Route as AdminNewRouteImport } from './routes/admin.new'
+import { Route as ApiAdvertisingConsentRouteImport } from './routes/api.advertising-consent'
+import { Route as ApiMarketplaceAnalyticsConsentRouteImport } from './routes/api.marketplace-analytics-consent'
+import { Route as ApiMarketplaceEventsRouteImport } from './routes/api.marketplace-events'
+import { Route as ApiMarketplacePerformanceRouteImport } from './routes/api.marketplace-performance'
 import { Route as CategorySlugRouteImport } from './routes/category.$slug'
 import { Route as CreatorShortsRouteImport } from './routes/creator.shorts'
 import { Route as PublishersIndexRouteImport } from './routes/publishers.index'
@@ -152,6 +156,28 @@ const AdminNewRoute = AdminNewRouteImport.update({
   path: '/admin/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdvertisingConsentRoute = ApiAdvertisingConsentRouteImport.update({
+  id: '/api/advertising-consent',
+  path: '/api/advertising-consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMarketplaceAnalyticsConsentRoute =
+  ApiMarketplaceAnalyticsConsentRouteImport.update({
+    id: '/api/marketplace-analytics-consent',
+    path: '/api/marketplace-analytics-consent',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiMarketplaceEventsRoute = ApiMarketplaceEventsRouteImport.update({
+  id: '/api/marketplace-events',
+  path: '/api/marketplace-events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMarketplacePerformanceRoute =
+  ApiMarketplacePerformanceRouteImport.update({
+    id: '/api/marketplace-performance',
+    path: '/api/marketplace-performance',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const CategorySlugRoute = CategorySlugRouteImport.update({
   id: '/category/$slug',
   path: '/category/$slug',
@@ -225,6 +251,10 @@ export interface FileRoutesByFullPath {
   '/sports': typeof SportsRoute
   '/admin/clips': typeof AdminClipsRoute
   '/admin/new': typeof AdminNewRoute
+  '/api/advertising-consent': typeof ApiAdvertisingConsentRoute
+  '/api/marketplace-analytics-consent': typeof ApiMarketplaceAnalyticsConsentRoute
+  '/api/marketplace-events': typeof ApiMarketplaceEventsRoute
+  '/api/marketplace-performance': typeof ApiMarketplacePerformanceRoute
   '/category/$slug': typeof CategorySlugRoute
   '/creator/shorts': typeof CreatorShortsRoute
   '/publishers/$publisher': typeof PublishersPublisherRoute
@@ -259,6 +289,10 @@ export interface FileRoutesByTo {
   '/sports': typeof SportsRoute
   '/admin/clips': typeof AdminClipsRoute
   '/admin/new': typeof AdminNewRoute
+  '/api/advertising-consent': typeof ApiAdvertisingConsentRoute
+  '/api/marketplace-analytics-consent': typeof ApiMarketplaceAnalyticsConsentRoute
+  '/api/marketplace-events': typeof ApiMarketplaceEventsRoute
+  '/api/marketplace-performance': typeof ApiMarketplacePerformanceRoute
   '/category/$slug': typeof CategorySlugRoute
   '/creator/shorts': typeof CreatorShortsRoute
   '/publishers/$publisher': typeof PublishersPublisherRoute
@@ -294,6 +328,10 @@ export interface FileRoutesById {
   '/sports': typeof SportsRoute
   '/admin/clips': typeof AdminClipsRoute
   '/admin/new': typeof AdminNewRoute
+  '/api/advertising-consent': typeof ApiAdvertisingConsentRoute
+  '/api/marketplace-analytics-consent': typeof ApiMarketplaceAnalyticsConsentRoute
+  '/api/marketplace-events': typeof ApiMarketplaceEventsRoute
+  '/api/marketplace-performance': typeof ApiMarketplacePerformanceRoute
   '/category/$slug': typeof CategorySlugRoute
   '/creator/shorts': typeof CreatorShortsRoute
   '/publishers/$publisher': typeof PublishersPublisherRoute
@@ -330,6 +368,10 @@ export interface FileRouteTypes {
     | '/sports'
     | '/admin/clips'
     | '/admin/new'
+    | '/api/advertising-consent'
+    | '/api/marketplace-analytics-consent'
+    | '/api/marketplace-events'
+    | '/api/marketplace-performance'
     | '/category/$slug'
     | '/creator/shorts'
     | '/publishers/$publisher'
@@ -364,6 +406,10 @@ export interface FileRouteTypes {
     | '/sports'
     | '/admin/clips'
     | '/admin/new'
+    | '/api/advertising-consent'
+    | '/api/marketplace-analytics-consent'
+    | '/api/marketplace-events'
+    | '/api/marketplace-performance'
     | '/category/$slug'
     | '/creator/shorts'
     | '/publishers/$publisher'
@@ -398,6 +444,10 @@ export interface FileRouteTypes {
     | '/sports'
     | '/admin/clips'
     | '/admin/new'
+    | '/api/advertising-consent'
+    | '/api/marketplace-analytics-consent'
+    | '/api/marketplace-events'
+    | '/api/marketplace-performance'
     | '/category/$slug'
     | '/creator/shorts'
     | '/publishers/$publisher'
@@ -433,6 +483,10 @@ export interface RootRouteChildren {
   SportsRoute: typeof SportsRoute
   AdminClipsRoute: typeof AdminClipsRoute
   AdminNewRoute: typeof AdminNewRoute
+  ApiAdvertisingConsentRoute: typeof ApiAdvertisingConsentRoute
+  ApiMarketplaceAnalyticsConsentRoute: typeof ApiMarketplaceAnalyticsConsentRoute
+  ApiMarketplaceEventsRoute: typeof ApiMarketplaceEventsRoute
+  ApiMarketplacePerformanceRoute: typeof ApiMarketplacePerformanceRoute
   CategorySlugRoute: typeof CategorySlugRoute
   CreatorShortsRoute: typeof CreatorShortsRoute
   PublishersPublisherRoute: typeof PublishersPublisherRoute
@@ -602,6 +656,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/advertising-consent': {
+      id: '/api/advertising-consent'
+      path: '/api/advertising-consent'
+      fullPath: '/api/advertising-consent'
+      preLoaderRoute: typeof ApiAdvertisingConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/marketplace-analytics-consent': {
+      id: '/api/marketplace-analytics-consent'
+      path: '/api/marketplace-analytics-consent'
+      fullPath: '/api/marketplace-analytics-consent'
+      preLoaderRoute: typeof ApiMarketplaceAnalyticsConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/marketplace-events': {
+      id: '/api/marketplace-events'
+      path: '/api/marketplace-events'
+      fullPath: '/api/marketplace-events'
+      preLoaderRoute: typeof ApiMarketplaceEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/marketplace-performance': {
+      id: '/api/marketplace-performance'
+      path: '/api/marketplace-performance'
+      fullPath: '/api/marketplace-performance'
+      preLoaderRoute: typeof ApiMarketplacePerformanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/category/$slug': {
       id: '/category/$slug'
       path: '/category/$slug'
@@ -697,6 +779,10 @@ const rootRouteChildren: RootRouteChildren = {
   SportsRoute: SportsRoute,
   AdminClipsRoute: AdminClipsRoute,
   AdminNewRoute: AdminNewRoute,
+  ApiAdvertisingConsentRoute: ApiAdvertisingConsentRoute,
+  ApiMarketplaceAnalyticsConsentRoute: ApiMarketplaceAnalyticsConsentRoute,
+  ApiMarketplaceEventsRoute: ApiMarketplaceEventsRoute,
+  ApiMarketplacePerformanceRoute: ApiMarketplacePerformanceRoute,
   CategorySlugRoute: CategorySlugRoute,
   CreatorShortsRoute: CreatorShortsRoute,
   PublishersPublisherRoute: PublishersPublisherRoute,
