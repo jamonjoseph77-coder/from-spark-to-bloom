@@ -17,6 +17,15 @@ export function PrivacyChoices() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open]);
+
+  useEffect(() => {
     let active = true;
     const sync = async (preference: Preference) => {
       try {
@@ -87,7 +96,7 @@ export function PrivacyChoices() {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[75] mx-auto max-w-xl lg:bottom-5">
+    <div className="fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[75] mx-auto max-w-xl lg:inset-x-auto lg:bottom-6 lg:right-6 lg:mx-0 lg:w-[34rem]">
       <section role="dialog" aria-modal="false" aria-labelledby="cinema-privacy-title"
         className="rounded-2xl border border-white/15 bg-[#080d13]/[.98] p-4 text-white shadow-2xl backdrop-blur-2xl sm:p-5">
         <div className="flex items-start gap-3">

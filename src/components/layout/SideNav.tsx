@@ -18,7 +18,7 @@ export function SideNav({ route }: SideNavProps) {
         <CinemaLogo />
       </a>
 
-      <nav aria-label="Main" className="flex-1 space-y-7 overflow-y-auto px-3 pb-6">
+      <nav aria-label="Main" className="flex-1 space-y-7 overflow-y-auto overscroll-contain px-3 pb-6">
         {NAV_SECTIONS.map((section) => (
           <div key={section.title}>
             <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
@@ -56,7 +56,11 @@ export function SideNav({ route }: SideNavProps) {
             <a
               href="/admin"
               aria-current={route.name.startsWith('admin') ? 'page' : undefined}
-              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-400 transition hover:bg-white/5 hover:text-slate-100"
+              className={`cinema-nav-link flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-semibold transition ${
+                route.name.startsWith('admin')
+                  ? 'bg-white/[.075] text-white ring-1 ring-white/[.12]'
+                  : 'text-slate-400 hover:bg-white/[.045] hover:text-slate-100'
+              }`}
             >
               <ShieldCheck className="h-[18px] w-[18px] text-cinema-300" />
               Content manager

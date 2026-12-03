@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Title } from '@/lib/types';
 import { TitleCard } from '@/components/catalogue/TitleCard';
+import { HorizontalRail } from '@/components/ui/HorizontalRail';
 import { SECTION_HEADING } from '@/components/ui/styles';
 
 interface TitleRowProps {
@@ -27,13 +28,13 @@ export function TitleRow({ heading, description, titles, progressById, action, l
         </div>
         {action}
       </div>
-      <div className="w-full min-w-0 max-w-full overflow-hidden"><div role="region" aria-label={`${heading} titles`} tabIndex={0} className="flex w-full min-w-0 max-w-full snap-x snap-mandatory touch-pan-x gap-4 overflow-x-auto overscroll-x-contain pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <HorizontalRail label={`${heading} titles`} scrollerClassName="touch-pan-x">
         {titles.map((title) => (
           <div key={title.id} className={`${landscape ? 'w-64 sm:w-80 lg:w-96' : 'w-36 sm:w-44 lg:w-48'} flex-none snap-start`}>
             <TitleCard title={title} progress={progressById?.get(title.id)} landscape={landscape} />
           </div>
         ))}
-      </div></div>
+      </HorizontalRail>
     </section>
   );
 }

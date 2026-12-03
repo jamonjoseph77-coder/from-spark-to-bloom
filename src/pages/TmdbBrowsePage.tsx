@@ -102,7 +102,7 @@ export function TmdbBrowsePage({ mediaType }: { mediaType: TmdbMediaType }) {
           </span>
         </a>}
         <div className="flex items-center justify-between gap-3"><div><h2 className="text-xl font-extrabold text-white">{query ? 'Search results' : mode === 'trending' ? 'Trending now' : 'Popular picks'}</h2><p className="mt-1 text-xs text-slate-500">{items.data.length} titles · Metadata and artwork supplied by TMDB</p></div></div>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
           {(query ? items.data : items.data.slice(1)).map((item) => <TmdbCard key={item.id} item={item} localTitles={localTitles.data ?? []} />)}
         </div>
       </>}

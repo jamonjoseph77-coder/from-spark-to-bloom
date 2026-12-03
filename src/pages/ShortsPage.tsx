@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
-import { ArrowLeft, ArrowUpRight, BookmarkCheck, BookmarkPlus, Clapperboard, Download, Eye, Heart, MessageCircle, RefreshCw, Search, Share2, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, BookmarkCheck, BookmarkPlus, ChevronDown, ChevronUp, Clapperboard, Download, Eye, Heart, MessageCircle, RefreshCw, Search, Share2, Volume2, VolumeX } from 'lucide-react';
 import { Artwork } from '@/components/ui/Artwork';
 import { ErrorState, LoadingState } from '@/components/ui/StatusViews';
 import { VideoPlayer } from '@/components/player/VideoPlayer';
@@ -339,6 +339,30 @@ export function ShortsPage() {
   }, [clips, followedPublishers, signals]);
   const visibleShorts = shorts;
 
+  const scrollToShortIndex = useCallback((nextIndex: number) => {
+    const clamped = Math.max(0, Math.min(visibleShorts.length - 1, nextIndex));
+    setActiveIndex(clamped);
+    const slot = feedRef.current?.querySelector<HTMLElement>(`[data-short-index="${clamped}"]`);
+    const reduceMotion = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    slot?.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+  }, [visibleShorts.length]);
+
+  useEffect(() => {
+    if (visibleShorts.length === 0) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement) return;
+      if (event.key === 'ArrowDown' || event.key === 'PageDown') {
+        event.preventDefault();
+        scrollToShortIndex(activeIndex + 1);
+      } else if (event.key === 'ArrowUp' || event.key === 'PageUp') {
+        event.preventDefault();
+        scrollToShortIndex(activeIndex - 1);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeIndex, scrollToShortIndex, visibleShorts.length]);
+
   useEffect(() => {
     if (!requestedClipId || !visibleShorts.length) return;
     const index = visibleShorts.findIndex((clip) => clip.id === requestedClipId);
@@ -473,6 +497,7 @@ export function ShortsPage() {
       {error && !clips && <div className="absolute inset-0 grid place-items-center px-5 pt-16"><div className="w-full max-w-md rounded-2xl border border-white/10 bg-black/65 p-6 backdrop-blur-xl"><ErrorState onRetry={reload} description="Cinema Shorts Could Not Load. Try Again In A Moment." /></div></div>}
       {clips && followedPublishers !== undefined && visibleShorts.length === 0 && <section className="cinema-category-live-hero absolute inset-0 grid min-h-0 place-items-center overflow-hidden p-6 pt-20 text-center"><div className="relative z-10 max-w-md"><Clapperboard className="mx-auto h-10 w-10 text-sky-200" /><h2 className="mt-4 text-2xl font-black text-white">{pendingSourceShorts.length ? 'Your Short Is Still Here' : 'Cinema Shorts Are Getting Ready'}</h2><p className="mt-2 text-sm leading-6 text-slate-300">{pendingSourceShorts.length ? 'This published Short needs its original video file before it can join the native Cinema feed.' : 'Approved, playable Shorts from Cinema creators and publishers will appear here. No broken placeholders or unrelated long-form videos.'}</p>{pendingSourceShorts.length > 0 && <div className="mt-5 space-y-3 rounded-2xl border border-white/10 bg-black/35 p-4 text-left"><p className="text-sm font-bold text-white">{pendingSourceShorts[0].headline}</p><p className="text-xs text-slate-400">{pendingSourceShorts[0].publisher_name} · Published Short</p><p className="text-xs leading-5 text-slate-400">{pendingSourceShorts[0].description}</p><a href={pendingSourceShorts[0].video_url} target="_blank" rel="noreferrer" className="inline-flex rounded-full border border-white/20 px-3 py-2 text-xs font-bold text-white">Watch Original Source</a></div>}<div className="mt-5 flex flex-wrap justify-center gap-2"><button type="button" onClick={reload} className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-xs font-bold text-white"><RefreshCw className="h-3.5 w-3.5" /> Refresh Feed</button><a href="/creator/shorts" className="rounded-full bg-[#087cff] px-4 py-2.5 text-xs font-extrabold text-white">Upload Original Video</a></div></div></section>}
       {visibleShorts.length > 0 && (
+        <>
         <div ref={feedRef} className="cinema-shorts-feed h-full w-full overflow-y-auto snap-y snap-mandatory" aria-label="Scroll Cinema Shorts vertically">
           {visibleShorts.map((clip, index) => (
             <div key={clip.id} data-short-index={index} className="cinema-shorts-feed__slot h-[100dvh] min-h-[100dvh] w-full snap-start snap-always">
@@ -480,6 +505,31 @@ export function ShortsPage() {
             </div>
           ))}
         </div>
+        {visibleShorts.length > 1 && (
+          <div className="pointer-events-none fixed right-6 top-1/2 z-40 hidden -translate-y-1/2 flex-col gap-3 lg:flex" aria-label="Navigate Shorts">
+            <button
+              type="button"
+              onClick={() => scrollToShortIndex(activeIndex - 1)}
+              disabled={activeIndex <= 0}
+              aria-label="Previous Short"
+              title="Previous Short (Arrow Up)"
+              className="pointer-events-auto grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-[#080e17]/85 text-white shadow-xl backdrop-blur-md transition hover:scale-105 hover:border-sky-300/60 hover:bg-[#0d1829] disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <ChevronUp className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToShortIndex(activeIndex + 1)}
+              disabled={activeIndex >= visibleShorts.length - 1}
+              aria-label="Next Short"
+              title="Next Short (Arrow Down)"
+              className="pointer-events-auto grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-[#080e17]/85 text-white shadow-xl backdrop-blur-md transition hover:scale-105 hover:border-sky-300/60 hover:bg-[#0d1829] disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <ChevronDown className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+        </>
       )}
     </main>
   );

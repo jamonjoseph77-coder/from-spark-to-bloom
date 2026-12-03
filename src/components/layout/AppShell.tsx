@@ -18,7 +18,7 @@ export function AppShell({ route, children }: AppShellProps) {
         <TopBar />
         <main className="flex-1 pb-20 lg:pb-12">{children}</main>
         <footer className="border-t border-white/5 px-4 py-5 sm:px-6 lg:px-10">
-          <div className="flex flex-col items-start justify-between gap-3 text-xs text-slate-500 sm:flex-row sm:items-center">
+          <div className="mx-auto flex w-full max-w-[112rem] flex-col items-start justify-between gap-3 text-xs text-slate-500 sm:flex-row sm:items-center">
             <CinemaLogo compact />
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <p>Experience the World of Stories.</p>

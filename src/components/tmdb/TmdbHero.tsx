@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Info, Play, Pause, Star } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Info, Play, Pause, Star } from 'lucide-react';
 import { Artwork } from '@/components/ui/Artwork';
 import { VideoDialog } from '@/components/player/VideoDialog';
 import { BUTTON_ACCENT, BUTTON_PRIMARY, BUTTON_SECONDARY } from '@/components/ui/styles';
@@ -35,14 +35,27 @@ export function TmdbHero() {
   const { data: localTitles } = useAsyncData(fetchPublishedTitles, []);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const [trailerOpen, setTrailerOpen] = useState(false);
   const current = entries?.[index % Math.max(entries.length, 1)];
 
   useEffect(() => {
-    if (!entries || entries.length < 2 || paused) return;
+    if (typeof window.matchMedia !== 'function') return;
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReducedMotion(preference.matches);
+    sync();
+    if (typeof preference.addEventListener === 'function') {
+      preference.addEventListener('change', sync);
+      return () => preference.removeEventListener('change', sync);
+    }
+    return undefined;
+  }, []);
+
+  useEffect(() => {
+    if (!entries || entries.length < 2 || paused || reducedMotion) return;
     const timer = window.setInterval(() => setIndex((value) => (value + 1) % entries.length), ROTATE_MS);
     return () => window.clearInterval(timer);
-  }, [entries, paused]);
+  }, [entries, paused, reducedMotion]);
 
   if (!entries?.length || !current) {
     return (
@@ -72,6 +85,11 @@ export function TmdbHero() {
         onMouseLeave={() => setPaused(false)}
         onFocus={() => setPaused(true)}
         onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false); }}
+        onKeyDown={(event) => {
+          if (entries.length < 2) return;
+          if (event.key === 'ArrowRight') { event.preventDefault(); setIndex((value) => (value + 1) % entries.length); }
+          else if (event.key === 'ArrowLeft') { event.preventDefault(); setIndex((value) => (value - 1 + entries.length) % entries.length); }
+        }}
         className="group cinema-hero relative isolate min-h-[31rem] overflow-hidden rounded-[2rem] border border-sky-200/25 bg-ink-900 shadow-[0_40px_120px_rgba(0,0,0,.58),0_0_42px_rgba(8,124,255,.1)] sm:min-h-[40rem] lg:min-h-[46rem]"
       >
         <Artwork key={item.id} src={image} alt="" fallbackTitle={item.title} priority className="absolute inset-0 h-full w-full animate-fade-in object-cover object-center saturate-[1.12] transition-transform duration-[12000ms] group-hover:scale-[1.035]" />
@@ -106,10 +124,20 @@ export function TmdbHero() {
             })}
           </div>
           <div className="absolute bottom-5 right-5 flex items-center gap-2 sm:bottom-8 sm:right-8">
-            <div className="flex items-center gap-1.5" aria-label={`Featured title ${index + 1} of ${entries.length}`}>
-              {entries.map((entry, position) => <button key={`${entry.item.mediaType}-${entry.item.id}`} type="button" onClick={() => setIndex(position)} aria-label={`Show ${entry.item.title}`} aria-current={position === index} className={`h-1.5 rounded-full transition-all ${position === index ? 'w-7 bg-sky-300' : 'w-1.5 bg-white/40 hover:bg-white/80'}`} />)}
+            <button type="button" onClick={() => setIndex((value) => (value - 1 + entries.length) % entries.length)} aria-label="Previous featured title" className="hidden h-8 w-8 place-items-center rounded-full border border-white/15 bg-black/45 text-white/85 backdrop-blur transition hover:border-sky-300/50 hover:bg-black/70 hover:text-white md:grid">
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <div className="flex items-center gap-0.5" aria-label={`Featured title ${index + 1} of ${entries.length}`}>
+              {entries.map((entry, position) => (
+                <button key={`${entry.item.mediaType}-${entry.item.id}`} type="button" onClick={() => setIndex(position)} aria-label={`Show ${entry.item.title}`} aria-current={position === index} className="grid h-7 place-items-center px-1">
+                  <span className={`block h-1.5 rounded-full transition-all ${position === index ? 'w-7 bg-sky-300' : 'w-2 bg-white/40 hover:bg-white/80'}`} />
+                </button>
+              ))}
             </div>
-            <button type="button" onClick={() => setPaused((value) => !value)} aria-label={paused ? 'Resume featured titles' : 'Pause featured titles'} className="grid h-7 w-7 place-items-center rounded-full text-white/80 hover:bg-white/10 hover:text-white">{paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}</button>
+            <button type="button" onClick={() => setIndex((value) => (value + 1) % entries.length)} aria-label="Next featured title" className="hidden h-8 w-8 place-items-center rounded-full border border-white/15 bg-black/45 text-white/85 backdrop-blur transition hover:border-sky-300/50 hover:bg-black/70 hover:text-white md:grid">
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+            {!reducedMotion && <button type="button" onClick={() => setPaused((value) => !value)} aria-label={paused ? 'Resume featured titles' : 'Pause featured titles'} className="grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-black/45 text-white/85 backdrop-blur transition hover:border-sky-300/50 hover:bg-black/70 hover:text-white">{paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}</button>}
           </div>
           </>
         )}

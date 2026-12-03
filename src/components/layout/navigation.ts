@@ -32,7 +32,13 @@ export function navKeyOf(route: Route): string | null {
   switch (route.name) {
     case 'home': return 'home';
     case 'category': return 'home';
-    case 'browse': return route.kind === 'sport' ? 'sports' : route.kind === 'live' ? 'live-tv' : 'home';
+    case 'browse':
+      if (route.kind === 'movie') return 'movies';
+      if (route.kind === 'series') return 'series';
+      if (route.kind === 'sport') return 'sports';
+      if (route.kind === 'live') return 'live-tv';
+      if (route.kind === 'news') return 'news';
+      return 'home';
     case 'discover': return 'discover';
     case 'shorts': return 'shorts';
     case 'search': return 'search';

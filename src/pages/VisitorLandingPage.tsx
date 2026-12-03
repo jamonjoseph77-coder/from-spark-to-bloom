@@ -28,12 +28,12 @@ export function VisitorLandingPage() {
         </nav>
       </header>
 
-      <section className="relative z-[1] mx-auto grid min-h-[620px] w-full max-w-7xl items-center gap-12 px-5 pb-16 pt-12 sm:px-8 sm:pt-16 lg:grid-cols-[1.05fr_.95fr] lg:px-12 lg:pb-24">
+      <section className="relative z-[1] mx-auto grid min-h-[580px] w-full max-w-7xl items-center gap-10 px-5 pb-16 pt-10 sm:px-8 sm:pt-14 lg:grid-cols-[1.05fr_.95fr] lg:gap-12 lg:px-12 lg:pb-24">
         <div className="max-w-2xl animate-rise-in">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.045] px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-[.2em] text-white shadow-lg shadow-black/30 sm:text-xs">
             <Sparkles className="h-3.5 w-3.5" /> Your Next Entertainment Destination
           </div>
-          <h1 className="mt-7 text-[2.8rem] font-black leading-[1.04] tracking-[-.055em] text-white sm:text-6xl lg:text-[4.4rem]">
+          <h1 className="mt-6 text-[2.6rem] font-black leading-[1.04] tracking-[-.05em] text-white sm:text-5xl lg:text-[3.35rem] xl:text-[4.25rem]">
             Experience The
             <span className="mt-1 block text-white">World Of Stories.</span>
           </h1>
@@ -74,7 +74,7 @@ export function VisitorLandingPage() {
               <div className="bg-gradient-to-t from-[#07101b] to-[#142236] p-2.5 sm:p-3"><p className="text-[9px] font-black uppercase tracking-wider text-[#f1f4f8] sm:text-[10px]">Watch</p><p className="mt-1 text-[11px] font-bold text-white sm:text-xs">Live & More</p></div>
             </div>
           </div>
-          <div className="absolute -bottom-1 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-[#080b11]/90 px-4 py-2.5 text-[10px] font-bold text-slate-200 shadow-xl shadow-black/40 backdrop-blur-xl sm:bottom-2 sm:text-xs">
+          <div className="absolute -bottom-5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-[#080b11]/95 px-4 py-2.5 text-[10px] font-bold text-slate-200 shadow-xl shadow-black/50 backdrop-blur-xl sm:-bottom-6 sm:text-xs">
             <span className="h-2 w-2 rounded-full bg-[#168cff] shadow-[0_0_12px_rgba(22,140,255,.65)]" /> One Account. A World Of Stories.
           </div>
         </div>

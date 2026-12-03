@@ -3598,3 +3598,50 @@ html:has(.cinema-shorts-page) {
   .cinema-app-shell .cinema-home-category,
   .cinema-app-shell .cinema-home-category__icon { transition: none !important; }
 }
+
+/* Desktop & Laptop Mouse/Trackpad Polish — preserve mobile layout while refining wide viewports. */
+a[href],
+button:not(:disabled),
+[role="button"]:not(:disabled),
+[role="tab"]:not(:disabled),
+summary,
+label[for] {
+  cursor: pointer;
+}
+
+@media (min-width: 1024px) {
+  .cinema-sidenav nav {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(160, 185, 215, .28) transparent;
+  }
+
+  /* Frame vertical 9:16 Shorts in a centered theatre column on desktop instead of cropping across 100vw. */
+  .cinema-shorts-page {
+    background:
+      radial-gradient(ellipse at 50% 25%, rgba(0, 102, 255, .14), transparent 52%),
+      #03050a !important;
+  }
+  .cinema-shorts-page .cinema-shorts-feed__slot {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 1.5rem 5rem !important;
+  }
+  .cinema-shorts-page .cinema-shorts-feed__slot > article {
+    width: min(100%, 460px, calc((100dvh - 3rem) * 9 / 16)) !important;
+    height: min(calc(100dvh - 3rem), 860px) !important;
+    min-height: 0 !important;
+    border-radius: 1.75rem !important;
+    border: 1px solid rgba(166, 192, 224, .22) !important;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, .68), 0 0 42px rgba(0, 102, 255, .1) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  .cinema-rail-arrow {
+    transition: none !important;
+  }
+}

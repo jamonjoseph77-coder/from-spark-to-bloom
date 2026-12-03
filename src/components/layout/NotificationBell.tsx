@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell, CheckCheck, LoaderCircle } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { createRealtimeChannel } from '@/lib/realtime';
@@ -14,10 +14,31 @@ function safeHref(value: string): string {
 export function NotificationBell({ userId }: { userId: string }) {
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const unreadCount = items.filter((item) => !item.read_at).length;
+
+  useEffect(() => {
+    if (!open) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -109,8 +130,9 @@ export function NotificationBell({ userId }: { userId: string }) {
   }
 
   return (
-    <div className="relative">
+    <div ref={containerRef} className="relative">
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => { setOpen((current) => !current); setActionError(null); }}
         aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}

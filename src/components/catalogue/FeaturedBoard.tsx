@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Info, Pause, Play, Sparkles } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Info, Pause, Play, Sparkles } from 'lucide-react';
 import { Artwork } from '@/components/ui/Artwork';
 import { BUTTON_ACCENT, BUTTON_PRIMARY, BUTTON_SECONDARY } from '@/components/ui/styles';
 import { VideoDialog } from '@/components/player/VideoDialog';
@@ -27,13 +27,25 @@ export function FeaturedBoard({ fallbackTitles = [], mediaType }: { fallbackTitl
   }, [data, fallbackTitles]);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const [trailer, setTrailer] = useState<{ url: string; label: string; heading: string } | null>(null);
   useEffect(() => { setIndex(0); }, [features.length]);
   useEffect(() => {
-    if (paused || features.length < 2) return;
+    if (typeof window.matchMedia !== 'function') return;
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReducedMotion(preference.matches);
+    sync();
+    if (typeof preference.addEventListener === 'function') {
+      preference.addEventListener('change', sync);
+      return () => preference.removeEventListener('change', sync);
+    }
+    return undefined;
+  }, []);
+  useEffect(() => {
+    if (paused || reducedMotion || features.length < 2) return;
     const timer = window.setInterval(() => setIndex((value) => (value + 1) % features.length), 6500);
     return () => window.clearInterval(timer);
-  }, [paused, features.length]);
+  }, [paused, reducedMotion, features.length]);
   const current = features[index % Math.max(1, features.length)];
   if (!current) return (
     <section className="cinema-feature-board cinema-feature-board--empty">
@@ -56,6 +68,11 @@ export function FeaturedBoard({ fallbackTitles = [], mediaType }: { fallbackTitl
       <section aria-label="Featured on Cinema" aria-roledescription="carousel"
         onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
         onFocus={() => setPaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false); }}
+        onKeyDown={(event) => {
+          if (features.length < 2) return;
+          if (event.key === 'ArrowRight') { event.preventDefault(); setIndex((value) => (value + 1) % features.length); }
+          else if (event.key === 'ArrowLeft') { event.preventDefault(); setIndex((value) => (value - 1 + features.length) % features.length); }
+        }}
         className="cinema-feature-board">
         <Artwork key={title} src={artwork} alt="" fallbackTitle={title} className="cinema-feature-art" />
         <div className="cinema-feature-shade" />
@@ -73,8 +90,10 @@ export function FeaturedBoard({ fallbackTitles = [], mediaType }: { fallbackTitl
           </div>
         </div>
         <div className="cinema-feature-controls">
+          {features.length > 1 && <button type="button" className="cinema-feature-pause hidden md:inline-grid" onClick={() => setIndex((value) => (value - 1 + features.length) % features.length)} aria-label="Previous featured title"><ChevronLeft className="h-4 w-4" /></button>}
           <div className="flex items-center gap-2">{features.map((feature, position) => <button key={feature.kind === 'tmdb' ? feature.item.mediaType + '-' + feature.item.id : feature.item.id} type="button" aria-label={'Feature ' + (position + 1)} aria-current={position === index} onClick={() => setIndex(position)} className={'cinema-feature-dot ' + (position === index ? 'is-active' : '')} />)}</div>
-          <button type="button" className="cinema-feature-pause" onClick={() => setPaused((value) => !value)} aria-label={paused ? 'Resume featured rotation' : 'Pause featured rotation'}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}</button>
+          {features.length > 1 && <button type="button" className="cinema-feature-pause hidden md:inline-grid" onClick={() => setIndex((value) => (value + 1) % features.length)} aria-label="Next featured title"><ChevronRight className="h-4 w-4" /></button>}
+          {!reducedMotion && <button type="button" className="cinema-feature-pause" onClick={() => setPaused((value) => !value)} aria-label={paused ? 'Resume featured rotation' : 'Pause featured rotation'}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}</button>}
           <a href={mediaType === 'tv' ? '/series' : '/movies'} className="cinema-feature-all">Explore catalogue <ArrowRight className="h-4 w-4" /></a>
         </div>
       </section>

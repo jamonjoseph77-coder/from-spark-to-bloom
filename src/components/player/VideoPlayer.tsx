@@ -326,10 +326,17 @@ export function VideoPlayer({
 
   return (
     <div className={`cinema-video-player group/cinema-player mx-auto w-full overflow-hidden bg-black ${layout === 'portrait' ? 'h-full rounded-none' : 'rounded-2xl border border-white/10 shadow-[0_28px_90px_rgba(0,0,0,.62)]'}`}>
-      <div aria-busy={status === "loading"} className={`cinema-video-stage relative mx-auto overflow-hidden bg-black ${layout === 'portrait' ? 'h-full min-h-0 w-full max-w-full' : 'aspect-video w-full'}`}>
+      <div
+        ref={stageRef}
+        tabIndex={0}
+        aria-busy={status === "loading"}
+        aria-label={`${title} video player`}
+        className={`cinema-video-stage relative mx-auto overflow-hidden bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ${layout === 'portrait' || isFullscreen ? 'h-full min-h-0 w-full max-w-full' : 'aspect-video w-full'}`}
+      >
         <video
           ref={videoRef}
-          className="h-full w-full bg-black object-contain"
+          className={`h-full w-full bg-black object-contain ${showControls ? 'cursor-pointer' : ''}`}
+          onClick={showControls ? togglePlayback : undefined}
           controls={false}
           playsInline
           autoPlay={autoPlay}

@@ -1,5 +1,6 @@
 import { ArrowUpRight, Play } from 'lucide-react';
 import { Artwork } from '@/components/ui/Artwork';
+import { HorizontalRail } from '@/components/ui/HorizontalRail';
 import { formatClock } from '@/lib/format';
 import { resumeHref, type ResumeItem } from '@/lib/catalogue';
 import { SECTION_HEADING } from '@/components/ui/styles';
@@ -10,7 +11,10 @@ export function ContinueWatchingRow({ items }: { items: ResumeItem[] }) {
   return (
     <section className="space-y-5">
       <div className="flex items-end justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-slate-400">Pick Up Where You Left Off</p><h2 className={SECTION_HEADING}>Continue Watching</h2></div><span className="text-[11px] font-semibold text-slate-500">{items.length} In Progress</span></div>
-      <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10 [&::-webkit-scrollbar]:hidden">
+      <HorizontalRail
+        label="Continue watching"
+        scrollerClassName="-mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
+      >
         {items.map((item) => {
           const ratio =
             item.progress.duration_seconds > 0
@@ -47,7 +51,7 @@ export function ContinueWatchingRow({ items }: { items: ResumeItem[] }) {
             </a>
           );
         })}
-      </div>
+      </HorizontalRail>
     </section>
   );
 }

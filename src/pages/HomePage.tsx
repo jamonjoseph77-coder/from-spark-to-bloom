@@ -10,6 +10,7 @@ import { TitleRow } from '@/components/catalogue/TitleRow';
 import { TmdbHero } from '@/components/tmdb/TmdbHero';
 import { TmdbRow } from '@/components/tmdb/TmdbRow';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/StatusViews';
+import { HorizontalRail } from '@/components/ui/HorizontalRail';
 import { PAGE_CONTAINER } from '@/components/ui/styles';
 import { ProfileAvatar } from '@/components/social/ProfileAvatar';
 import { useAsyncData } from '@/hooks/useAsyncData';
@@ -96,7 +97,7 @@ function HomeEngagement() {
         </div>
         <a href="/discover" className="inline-flex items-center gap-2 text-sm font-bold text-cinema-200 transition hover:text-white">Explore Cinema <ArrowRight className="h-4 w-4" /></a>
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {moments.map(({ title, detail, href, icon: Icon, tone, accent, image }) => (
           <a key={title} href={href} className={`group relative isolate flex min-h-40 flex-col overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br ${tone} p-4 shadow-[0_10px_28px_rgba(0,0,0,.18)] transition duration-300 hover:-translate-y-1 hover:border-white/25 hover:shadow-[0_18px_42px_rgba(0,0,0,.34)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cinema-300`}>
             <img src={image} alt="" loading="lazy" decoding="async" className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover opacity-43 transition duration-700 group-hover:scale-105 group-hover:opacity-58" />
@@ -239,9 +240,14 @@ export function HomePage() {
             </div>
           </div>
         )}
-        {shorts.length > 0 && <div className="cinema-shorts-rail -mx-4 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto px-4 pb-4 [scrollbar-width:none] sm:mx-0 sm:gap-5 sm:px-0 [&::-webkit-scrollbar]:hidden">
-          {shorts.slice(0, 12).map((clip) => <ShortCard key={clip.id} clip={clip} onOpen={openShort} />)}
-        </div>}
+        {shorts.length > 0 && (
+          <HorizontalRail
+            label="Cinema Shorts"
+            scrollerClassName="cinema-shorts-rail -mx-4 items-stretch px-4 sm:mx-0 sm:gap-5 sm:px-0"
+          >
+            {shorts.slice(0, 12).map((clip) => <ShortCard key={clip.id} clip={clip} onOpen={openShort} />)}
+          </HorizontalRail>
+        )}
       </section>
       <HomeCommunity social={social} loading={Boolean(user) && socialLoading} />
       {user && followedSeries && followedSeries.length > 0 && <section className="cinema-followed-series-shelf space-y-4 rounded-[1.6rem] border border-white/10 p-4 sm:p-5"><div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-sky-100/75">Keep The Story Close</p><h2 className="mt-1 text-xl font-extrabold text-white sm:text-2xl">Stories You’re Following</h2><p className="mt-1 text-sm text-slate-400">Your series, their next chapters, and the conversations around them.</p></div><TitleRow heading="Your Followed Series" titles={followedSeries} landscape action={<a href="/my-cinema" className="text-xs font-semibold text-sky-100 hover:text-white">My Cinema <ArrowRight className="inline h-3.5 w-3.5" /></a>} /></section>}
